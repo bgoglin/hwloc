@@ -122,7 +122,7 @@ int main(void)
       assert((osdev->attr->osdev.types == HWLOC_OBJ_OSDEV_COPROC)
              || (osdev->attr->osdev.types == (HWLOC_OBJ_OSDEV_COPROC|HWLOC_OBJ_OSDEV_GPU)));
 
-      value = osdev->subtype;
+      value = osdev->subtype_string;
       assert(value);
       err = strcmp(value, "OpenCL");
       assert(!err);

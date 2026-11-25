@@ -122,7 +122,7 @@ hwloc_gl_discover(struct hwloc_backend *backend, struct hwloc_disc_status *dstat
 
       osdev = hwloc_alloc_setup_object(topology, HWLOC_OBJ_OS_DEVICE, HWLOC_UNKNOWN_INDEX);
       osdev->name = strdup(name);
-      osdev->subtype = strdup("Display");
+      osdev->subtype_string = strdup("Display");
       osdev->attr->osdev.types = HWLOC_OBJ_OSDEV_GPU;
       hwloc_obj_add_info(osdev, "GPUVendor", "NVIDIA Corporation");
       if (productname)

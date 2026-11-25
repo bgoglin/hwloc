@@ -33,6 +33,7 @@ for more details.
     - NUMA nodes now have a memory_tier integer attribute.
   + Add hwloc_get_pci_busid_cpuset() in hwloc/helpers.h.
 * Objects and data structures
+  + The object subtype field is renamed into subtype_string.
   + PCI domains are now always 32bits.
   + The "programming interface" of PCI devices is now exposed
     in PCI object attributes.

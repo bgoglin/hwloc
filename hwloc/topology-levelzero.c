@@ -500,7 +500,7 @@ hwloc__levelzero_devices_get(struct hwloc_topology *topology,
       osdev->name = strdup(buffer);
       osdev->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
       osdev->attr->osdev.types = HWLOC_OBJ_OSDEV_COPROC | HWLOC_OBJ_OSDEV_GPU;
-      osdev->subtype = strdup("LevelZero");
+      osdev->subtype_string = strdup("LevelZero");
 
       snprintf(buffer, sizeof(buffer), "%u", i);
       hwloc_obj_add_info(osdev, "LevelZeroDriverIndex", buffer);
@@ -549,7 +549,7 @@ hwloc__levelzero_devices_get(struct hwloc_topology *topology,
             subosdevs[k]->name = strdup(tmp);
             subosdevs[k]->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
             subosdevs[k]->attr->osdev.types = HWLOC_OBJ_OSDEV_COPROC | HWLOC_OBJ_OSDEV_GPU;
-            subosdevs[k]->subtype = strdup("LevelZero");
+            subosdevs[k]->subtype_string = strdup("LevelZero");
             snprintf(tmp, sizeof(tmp), "%u", k);
             hwloc_obj_add_info(subosdevs[k], "LevelZeroSubdeviceID", tmp);
 

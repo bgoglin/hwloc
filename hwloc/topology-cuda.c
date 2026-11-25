@@ -110,7 +110,7 @@ hwloc_cuda_discover(struct hwloc_backend *backend, struct hwloc_disc_status *dst
     cuda_device->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
     cuda_device->attr->osdev.types = HWLOC_OBJ_OSDEV_COPROC | HWLOC_OBJ_OSDEV_GPU;
 
-    cuda_device->subtype = strdup("CUDA");
+    cuda_device->subtype_string = strdup("CUDA");
     hwloc_obj_add_info(cuda_device, "GPUVendor", "NVIDIA Corporation");
 
     cures = cudaGetDeviceProperties(&prop, i);

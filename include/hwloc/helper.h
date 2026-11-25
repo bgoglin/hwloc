@@ -881,8 +881,8 @@ hwloc_get_obj_below_array_by_type (hwloc_topology_t topology, int nr, hwloc_obj_
  * the PCI device, or the CUDA or OpenCL OS device that correspond
  * to the same physical card.
  *
- * If not \c NULL, parameter \p subtype only select objects whose
- * subtype attribute exists and is \p subtype (case-insensitively),
+ * If not \c NULL, parameter \p subtype_string only select objects whose
+ * subtype string and is \p subtype_string (case-insensitively),
  * for instance "OpenCL" or "CUDA".
  *
  * If not \c NULL, parameter \p nameprefix only selects objects whose
@@ -899,7 +899,7 @@ hwloc_get_obj_below_array_by_type (hwloc_topology_t topology, int nr, hwloc_obj_
  * \p flags must be \c 0 for now.
  *
  * \return An object with identical locality,
- * matching \p subtype and \p nameprefix if any.
+ * matching \p subtype_string and \p nameprefix if any.
  *
  * \return \c NULL if no matching object could be found,
  * or if the source object and target type are incompatible,
@@ -907,7 +907,7 @@ hwloc_get_obj_below_array_by_type (hwloc_topology_t topology, int nr, hwloc_obj_
  */
 HWLOC_DECLSPEC hwloc_obj_t
 hwloc_get_obj_with_same_locality(hwloc_topology_t topology, hwloc_obj_t src,
-                                 hwloc_obj_type_t type, const char *subtype, const char *nameprefix,
+                                 hwloc_obj_type_t type, const char *subtype_string, const char *nameprefix,
                                  unsigned long flags);
 
 /** @} */

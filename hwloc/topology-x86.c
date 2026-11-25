@@ -1017,7 +1017,7 @@ hwloc_x86_add_groups(hwloc_topology_t topology,
 
     obj = hwloc_alloc_setup_object(topology, HWLOC_OBJ_GROUP, id);
     obj->cpuset = obj_cpuset;
-    obj->subtype = strdup(subtype);
+    obj->subtype_string = strdup(subtype);
     obj->attr->group.kind = kind;
     obj->attr->group.dont_merge = dont_merge;
     hwloc_debug_2args_bitmap("os %s %u has cpuset %s\n",

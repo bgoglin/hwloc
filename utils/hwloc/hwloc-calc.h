@@ -98,7 +98,7 @@ static __hwloc_inline int
 hwloc_calc_check_object_filtered(hwloc_obj_t obj, struct hwloc_calc_level *level)
 {
   if (level->subtype[0]) {
-    if (!obj->subtype || strcasecmp(level->subtype, obj->subtype))
+    if (!obj->subtype_string || strcasecmp(level->subtype, obj->subtype_string))
       return 1;
   }
 

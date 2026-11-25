@@ -1289,7 +1289,7 @@ hwloc_look_windows(struct hwloc_backend *backend, struct hwloc_disc_status *dsta
               break;
             case RelationProcessorModule:
               obj->attr->group.kind = HWLOC_GROUP_KIND_INTEL_MODULE;
-              obj->subtype = strdup("Module");
+              obj->subtype_string = strdup("Module");
               break;
             default:
               /* not supposed to occur right now */

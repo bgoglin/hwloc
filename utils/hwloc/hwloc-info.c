@@ -153,8 +153,8 @@ hwloc_info_show_obj(hwloc_topology_t topology, hwloc_obj_t obj, const char *type
 
   hwloc_info_show_attr(prefix, "type", hwloc_obj_type_string(obj->type));
   hwloc_info_show_attr(prefix, "full type", type);
-  if (obj->subtype)
-    hwloc_info_show_attr(prefix, "subtype", obj->subtype);
+  if (obj->subtype_string)
+    hwloc_info_show_attr(prefix, "subtype_string", obj->subtype_string);
 
   snprintf(value, sizeof(value), "%u", obj->logical_index);
   hwloc_info_show_attr(prefix, "logical index", value);

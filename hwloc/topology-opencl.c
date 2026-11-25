@@ -122,7 +122,7 @@ hwloc_opencl_discover(struct hwloc_backend *backend, struct hwloc_disc_status *d
       osdev->name = strdup(buffer);
       osdev->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
 
-      osdev->subtype = strdup("OpenCL");
+      osdev->subtype_string = strdup("OpenCL");
 
       /* in theory, we should handle cases such GPU|Accelerator|CPU for strange platforms/devices */
       if (type & CL_DEVICE_TYPE_GPU) {

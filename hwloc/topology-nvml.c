@@ -100,8 +100,8 @@ hwloc__nvml_get_peer_obj_by_pci(struct hwloc_topology *topology, hwloc_obj_t gpu
     /* NVIDIA NVSwitch, return the PCI object, we don't have anything better.
      * Mark it as subtype NVSwitch so that the core doesn't remove it.
      */
-    if (!obj->subtype)
-      obj->subtype = strdup("NVSwitch");
+    if (!obj->subtype_string)
+      obj->subtype_string = strdup("NVSwitch");
     return obj;
   }
   default: {
@@ -237,7 +237,7 @@ hwloc_nvml_discover(struct hwloc_backend *backend, struct hwloc_disc_status *dst
     osdev = hwloc_alloc_setup_object(topology, HWLOC_OBJ_OS_DEVICE, HWLOC_UNKNOWN_INDEX);
     snprintf(buffer, sizeof(buffer), "nvml%u", i);
     osdev->name = strdup(buffer);
-    osdev->subtype = strdup("NVML");
+    osdev->subtype_string = strdup("NVML");
     osdev->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
     osdev->attr->osdev.types = HWLOC_OBJ_OSDEV_COPROC | HWLOC_OBJ_OSDEV_GPU;
 

@@ -1276,7 +1276,7 @@ hwloc_topology_get_default_nodeset(hwloc_topology_t topology,
   hwloc_bitmap_zero(nodeset);
 
   /* always take the first node (FIXME: except if unexpected subtype?) */
-  first_subtype = nodes[0]->subtype;
+  first_subtype = nodes[0]->subtype_string;
   hwloc_bitmap_set(nodeset, nodes[0]->os_index);
   hwloc_bitmap_andnot(remainingcpuset, remainingcpuset, nodes[0]->cpuset);
 
@@ -1284,9 +1284,9 @@ hwloc_topology_get_default_nodeset(hwloc_topology_t topology,
   for(i=1; i<nrnodes; i++) {
     /* check same or no subtype */
     if (first_subtype) {
-      if (!nodes[i]->subtype || strcmp(first_subtype, nodes[i]->subtype))
+      if (!nodes[i]->subtype_string || strcmp(first_subtype, nodes[i]->subtype_string))
         continue;
-    } else if (nodes[i]->subtype) {
+    } else if (nodes[i]->subtype_string) {
       continue;
     }
     /* take non-overlapping nodes */
@@ -1477,8 +1477,8 @@ hwloc__group_memory_tiers(hwloc_topology_t topology,
     nodeinfos[i].local_lat = 0;
 
     /* try to get the kinds from the subtype (at least GPUMemory) */
-    if (node->subtype)
-      nodeinfos[i].kinds = hwloc_memory_tier_kinds_sscanf(node->subtype);
+    if (node->subtype_string)
+      nodeinfos[i].kinds = hwloc_memory_tier_kinds_sscanf(node->subtype_string);
     if (!nodeinfos[i].kinds) {
       /* otherwise use DAX info */
       const char *daxtype = hwloc_obj_get_info_by_name(node, "DAXType");
@@ -1901,15 +1901,15 @@ hwloc__apply_memtiers_attrs(hwloc_topology_t topology,
     for(j=0; j<nr_tiers; j++) {
       if (hwloc_bitmap_isset(tiers[j].nodeset, node->os_index)) {
         const char *subtype = hwloc_memory_tier_kinds_snprintf(tiers[j].kinds);
-        if (!node->subtype || force) { /* don't overwrite the existing subtype unless forced */
+        if (!node->subtype_string || force) { /* don't overwrite the existing subtype unless forced */
           if (subtype) { /* don't set a subtype for unknown tiers */
-            hwloc_debug("  marking node L#%u P#%u as %s (was %s)\n", node->logical_index, node->os_index, subtype, node->subtype);
-            free(node->subtype);
-            node->subtype = strdup(subtype);
+            hwloc_debug("  marking node L#%u P#%u as %s (was %s)\n", node->logical_index, node->os_index, subtype, node->subtype_string);
+            free(node->subtype_string);
+            node->subtype_string = strdup(subtype);
           }
         } else
           hwloc_debug("  node L#%u P#%u already marked as %s, not setting %s\n",
-                      node->logical_index, node->os_index, node->subtype, subtype);
+                      node->logical_index, node->os_index, node->subtype_string, subtype);
         node->attr->numanode.memory_tier = j;
         break; /* each node is in a single tier */
       }

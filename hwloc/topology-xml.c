@@ -146,9 +146,9 @@ hwloc__xml_import_object_attr(struct hwloc_topology *topology,
       free(obj->name);
     obj->name = strdup(value);
   } else if (!strcmp(name, "subtype")) {
-    if (obj->subtype)
-      free(obj->subtype);
-    obj->subtype = strdup(value);
+    if (obj->subtype_string)
+      free(obj->subtype_string);
+    obj->subtype_string = strdup(value);
   }
 
   else if (!strcmp(name, "hw_id")) {
@@ -499,9 +499,9 @@ hwloc__xml_import_obj_info(hwloc_topology_t topology,
             /* mark the node in preallocated tier structures */
             unsigned i = atoi(infovalue);
             if (i < data->v2_memtiers_nr) {
-              if (obj->subtype) {
+              if (obj->subtype_string) {
                 if (!data->v2_memtiers[i].subtype)
-                  data->v2_memtiers[i].subtype = strdup(obj->subtype);
+                  data->v2_memtiers[i].subtype = strdup(obj->subtype_string);
                 /* only keep the subtype of the first NUMANode, they should all be the same in a tier */
               }
               if (!data->v2_memtiers[i].nodeset)
@@ -532,7 +532,7 @@ hwloc__xml_import_obj_info(hwloc_topology_t topology,
             hwloc_obj_add_info(obj, infoname, tmp);
             return 0;
           }
-        } else if (obj->type == HWLOC_OBJ_MISC && obj->subtype && !strcmp(obj->subtype, "MemoryModule")) {
+        } else if (obj->type == HWLOC_OBJ_MISC && obj->subtype_string && !strcmp(obj->subtype_string, "MemoryModule")) {
           /* Misc/MemoryModule Size needs "KiB" suffix if missing too */
           if (!strcmp(infoname, "Size") && !strstr(infovalue, "KiB")) {
             char tmp[64];
@@ -895,7 +895,7 @@ hwloc__xml_import_object(hwloc_topology_t topology,
   /* 2.0 backward compatibility */
   if (obj->type == HWLOC_OBJ_GROUP) {
     if (obj->attr->group.kind == HWLOC_GROUP_KIND_INTEL_DIE
-	|| (obj->subtype && !strcmp(obj->subtype, "Die")))
+	|| (obj->subtype_string && !strcmp(obj->subtype_string, "Die")))
       obj->type = HWLOC_OBJ_DIE;
   }
 
@@ -986,9 +986,9 @@ hwloc__xml_import_object(hwloc_topology_t topology,
       if ((obj->name && !strncmp(obj->name, "dax", 3))) {
         /* DAX is MEMORY, and STORAGE if NVM */
         obj->attr->osdev.types = HWLOC_OBJ_OSDEV_MEMORY;
-        if (obj->subtype && !strcmp(obj->subtype, "NVM"))
+        if (obj->subtype_string && !strcmp(obj->subtype_string, "NVM"))
           obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_STORAGE;
-      } else if (obj->subtype && !strcmp(obj->subtype, "CXLMem")) {
+      } else if (obj->subtype_string && !strcmp(obj->subtype_string, "CXLMem")) {
         /* CXL is MEMORY, and STORAGE if there's some PMEM */
         const char *info = hwloc_obj_get_info_by_name(obj, "CXLPMEMSize");
         obj->attr->osdev.types = HWLOC_OBJ_OSDEV_MEMORY;
@@ -1010,7 +1010,7 @@ hwloc__xml_import_object(hwloc_topology_t topology,
     case 3: /* v2 OFED */
       /* everything is NET and OFED, except BXI which became NET only */
       obj->attr->osdev.types = HWLOC_OBJ_OSDEV_NETWORK;
-      if (!obj->subtype || strcmp(obj->subtype, "BXI"))
+      if (!obj->subtype_string || strcmp(obj->subtype_string, "BXI"))
         obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_OPENFABRICS;
       break;
     case 4: /* v2 DMA */
@@ -1018,11 +1018,11 @@ hwloc__xml_import_object(hwloc_topology_t topology,
       break;
     case 5: /* v2 COPROC */
       obj->attr->osdev.types = HWLOC_OBJ_OSDEV_COPROC;
-      if (obj->subtype) {
+      if (obj->subtype_string) {
         /* CUDA and L0 are also GPU, and OpenCL GPU obviously */
-        if (!strcmp(obj->subtype, "CUDA") || !strcmp(obj->subtype, "LevelZero"))
+        if (!strcmp(obj->subtype_string, "CUDA") || !strcmp(obj->subtype_string, "LevelZero"))
           obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_GPU;
-        else if (!strcmp(obj->subtype, "OpenCL")) {
+        else if (!strcmp(obj->subtype_string, "OpenCL")) {
           const char *info = hwloc_obj_get_info_by_name(obj, "OpenCLDeviceType");
           if (info && !strcmp(info, "GPU"))
             obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_GPU;
@@ -2553,12 +2553,10 @@ hwloc__xml_export_object_contents (hwloc__xml_export_state_t state, hwloc_topolo
       free(name);
     }
   }
-  if (obj->subtype) {
-    char *subtype = hwloc__xml_export_safestrdup(obj->subtype);
-    if (subtype) {
+  if (obj->subtype_string) {
+    char *subtype = hwloc__xml_export_safestrdup(obj->subtype_string);
+    if (subtype)
       state->new_prop(state, "subtype", subtype);
-      free(subtype);
-    }
   }
 
   switch (obj->type) {
@@ -2678,7 +2676,7 @@ hwloc__xml_export_object_contents (hwloc__xml_export_state_t state, hwloc_topolo
       } else if (obj->attr->osdev.types & HWLOC_OBJ_OSDEV_OPENFABRICS) {
         state->new_prop(state, "osdev_type", "3"); /* v2 OFED */
       } else if (obj->attr->osdev.types & HWLOC_OBJ_OSDEV_NETWORK) {
-        if (obj->subtype && !strcmp(obj->subtype, "BXI"))
+        if (obj->subtype_string && !strcmp(obj->subtype_string, "BXI"))
           state->new_prop(state, "osdev_type", "3"); /* v2 OFED */
         else
           state->new_prop(state, "osdev_type", "2"); /* v2 Net */
@@ -2724,19 +2722,19 @@ hwloc__xml_export_object_contents (hwloc__xml_export_state_t state, hwloc_topolo
     }
   }
 
-  if (v2export && obj->type == HWLOC_OBJ_OS_DEVICE && obj->subtype && !hwloc_obj_get_info_by_name(obj, "Backend")) {
+  if (v2export && obj->type == HWLOC_OBJ_OS_DEVICE && obj->subtype_string && !hwloc_obj_get_info_by_name(obj, "Backend")) {
     /* v2 gpus had Backend inside the object itself */
-    if (!strcmp(obj->subtype, "CUDA")) {
+    if (!strcmp(obj->subtype_string, "CUDA")) {
       hwloc__xml_export_info_attr_safe(state, "Backend", "CUDA");
-    } else if (!strcmp(obj->subtype, "NVML")) {
+    } else if (!strcmp(obj->subtype_string, "NVML")) {
       hwloc__xml_export_info_attr_safe(state, "Backend", "NVML");
-    } else if (!strcmp(obj->subtype, "OpenCL")) {
+    } else if (!strcmp(obj->subtype_string, "OpenCL")) {
       hwloc__xml_export_info_attr_safe(state, "Backend", "OpenCL");
-    } else if (!strcmp(obj->subtype, "RSMI")) {
+    } else if (!strcmp(obj->subtype_string, "RSMI")) {
       hwloc__xml_export_info_attr_safe(state, "Backend", "RSMI");
-    } else if (!strcmp(obj->subtype, "LevelZero")) {
+    } else if (!strcmp(obj->subtype_string, "LevelZero")) {
       hwloc__xml_export_info_attr_safe(state, "Backend", "LevelZero");
-    } else if (!strcmp(obj->subtype, "Display")) {
+    } else if (!strcmp(obj->subtype_string, "Display")) {
       hwloc__xml_export_info_attr_safe(state, "Backend", "GL");
     }
   }
