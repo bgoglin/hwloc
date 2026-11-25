@@ -55,8 +55,8 @@ output_console_obj (struct lstopo_output *loutput, hwloc_obj_t l, int collapse)
     char type[64], *attr, phys[32] = "";
     int len;
     hwloc_obj_type_snprintf (type, sizeof(type), l, loutput->obj_snprintf_flags, topology);
-    if (l->subtype)
-      fprintf(output, "%s(%s)", type, l->subtype);
+    if (l->subtype_string)
+      fprintf(output, "%s(%s)", type, l->subtype_string);
     else
       fprintf(output, "%s", type);
     if (l->depth != 0 && (verbose_mode >= 2 || (hwloc_obj_type_is_normal(l->type) || hwloc_obj_type_is_memory(l->type)))) {

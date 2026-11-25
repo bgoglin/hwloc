@@ -59,9 +59,9 @@ static void check(hwloc_topology_t topology, hwloc_obj_t obj)
 
   printf("  checking %s L#%u %s%s%s...\n",
 	 constname, obj->logical_index,
-	 obj->subtype ? "(" : "",
-	 obj->subtype ? obj->subtype : "",
-	 obj->subtype ? ") " : "");
+	 obj->subtype_string ? "(" : "",
+	 obj->subtype_string ? obj->subtype_string : "",
+	 obj->subtype_string ? ") " : "");
   printf("    parsing hwloc_obj_type_string() output = %s\n", constname);
   _check(topology, obj, constname, 0, 0);
 

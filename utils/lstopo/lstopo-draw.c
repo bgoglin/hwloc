@@ -986,8 +986,8 @@ lstopo_obj_snprintf(struct lstopo_output *loutput, char *text, size_t textlen, h
   }
 
   /* subtype replaces the basic type name */
-  if (obj->subtype) {
-    snprintf(typestr, sizeof(typestr), "%s", obj->subtype);
+  if (obj->subtype_string) {
+    snprintf(typestr, sizeof(typestr), "%s", obj->subtype_string);
   } else {
     hwloc_obj_type_snprintf(typestr, sizeof(typestr), obj, loutput->obj_snprintf_flags, topology);
   }
@@ -1141,8 +1141,8 @@ lstopo_set_object_color(struct lstopo_output *loutput,
   }
 
   case HWLOC_OBJ_MISC:
-    if (loutput->show_process_color && obj->subtype &&
-        (!strcmp(obj->subtype, "Process") || !strcmp(obj->subtype, "Thread")))
+    if (loutput->show_process_color && obj->subtype_string &&
+        (!strcmp(obj->subtype_string, "Process") || !strcmp(obj->subtype_string, "Thread")))
       s->bg = &loutput->palette->process;
     else
       s->bg = &loutput->palette->misc;
@@ -1301,9 +1301,9 @@ prepare_text(struct lstopo_output *loutput, hwloc_obj_t obj)
 
   if (loutput->show_attrs_enabled && loutput->show_attrs[obj->type]) {
     if (HWLOC_OBJ_OS_DEVICE == obj->type) {
-      if ((HWLOC_OBJ_OSDEV_COPROC & obj->attr->osdev.types) && obj->subtype) {
+      if ((HWLOC_OBJ_OSDEV_COPROC & obj->attr->osdev.types) && obj->subtype_string) {
 	/* Coprocessor */
-	if (!strcmp(obj->subtype, "CUDA")) {
+	if (!strcmp(obj->subtype_string, "CUDA")) {
 	  /* CUDA */
 	  const char *value, *value2, *value3;
           unsigned long long bytes;
@@ -1325,7 +1325,7 @@ prepare_text(struct lstopo_output *loutput, hwloc_obj_t obj)
 		     "%s MP x (%s cores + %s KiB)", value, value2, value3);
 	  }
 
-	} else if (!strcmp(obj->subtype, "OpenCL")) {
+	} else if (!strcmp(obj->subtype_string, "OpenCL")) {
 	  /* OpenCL */
 	  const char *value;
           unsigned long long bytes;
@@ -1340,7 +1340,7 @@ prepare_text(struct lstopo_output *loutput, hwloc_obj_t obj)
             hwloc_memory_size_snprintf(lud->text[lud->ntext++].text, sizeof(lud->text[0].text), bytes, loutput->obj_snprintf_flags);
           }
 
-	} else if (!strcmp(obj->subtype, "VectorEngine")) {
+	} else if (!strcmp(obj->subtype_string, "VectorEngine")) {
           /* NEC Vector Engine */
           const char *value;
           unsigned long long bytes;
@@ -1355,7 +1355,7 @@ prepare_text(struct lstopo_output *loutput, hwloc_obj_t obj)
             hwloc_memory_size_snprintf(lud->text[lud->ntext++].text, sizeof(lud->text[0].text), bytes, loutput->obj_snprintf_flags);
           }
 
-        } else if (!strcmp(obj->subtype, "LevelZero")) {
+        } else if (!strcmp(obj->subtype_string, "LevelZero")) {
           /* LevelZero */
           const char *valueSl, *valueSS, *valueEU, *valueTh;
           unsigned long long bytesHBM, bytesMem;

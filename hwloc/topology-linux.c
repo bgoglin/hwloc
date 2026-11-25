@@ -3557,7 +3557,7 @@ look_sysfsnode(struct hwloc_topology *topology,
 		    if (keep) {
 		      /* keep this NUMA node but fixed its locality and add an info about the GPU */
 		      char nvgpulocalcpuspath[300];
-		      node->subtype = strdup("GPUMemory");
+		      node->subtype_string = strdup("GPUMemory");
 		      hwloc_obj_add_info(node, "PCIBusID", dirent->d_name);
 		      snprintf(nvgpulocalcpuspath, sizeof(nvgpulocalcpuspath), "/sys/bus/pci/devices/%s/local_cpus", dirent->d_name);
 		      err = hwloc__read_path_as_cpumask(nvgpulocalcpuspath, node->cpuset, data->root_fd);
@@ -4572,7 +4572,7 @@ look_sysfscpu(struct hwloc_topology *topology,
 
       cluster = hwloc_alloc_setup_object(topology, HWLOC_OBJ_GROUP, myclusterid);
       cluster->cpuset = clusterset;
-      cluster->subtype = strdup("Cluster");
+      cluster->subtype_string = strdup("Cluster");
       cluster->attr->group.kind = HWLOC_GROUP_KIND_LINUX_CLUSTER;
       cluster->attr->group.dont_merge = dont_merge_cluster_groups;
       hwloc_debug_1arg_bitmap("os cluster %u has cpuset %s\n",
@@ -4615,7 +4615,7 @@ look_sysfscpu(struct hwloc_topology *topology,
 	    book->cpuset = bookset;
 	    hwloc_debug_1arg_bitmap("os book %u has cpuset %s\n",
 				    mybookid, bookset);
-	    book->subtype = strdup("Book");
+	    book->subtype_string = strdup("Book");
 	    book->attr->group.kind = HWLOC_GROUP_KIND_S390_BOOK;
 	    book->attr->group.subkind = 0;
 	    hwloc__insert_object_by_cpuset(topology, NULL, book, "linux:sysfs:group:book");
@@ -4640,7 +4640,7 @@ look_sysfscpu(struct hwloc_topology *topology,
 	      drawer->cpuset = drawerset;
 	      hwloc_debug_1arg_bitmap("os drawer %u has cpuset %s\n",
 				      mydrawerid, drawerset);
-	      drawer->subtype = strdup("Drawer");
+	      drawer->subtype_string = strdup("Drawer");
 	      drawer->attr->group.kind = HWLOC_GROUP_KIND_S390_BOOK;
 	      drawer->attr->group.subkind = 1;
 	      hwloc__insert_object_by_cpuset(topology, NULL, drawer, "linux:sysfs:group:drawer");
@@ -5894,13 +5894,13 @@ hwloc_linuxfs_block_class_fillinfos(struct hwloc_linux_backend_data_s *data,
     hwloc_obj_add_info(obj, "SerialNumber", serial);
 
   if (is_nvm)
-    obj->subtype = strdup("NVM");
+    obj->subtype_string = strdup("NVM");
   else if (!strcmp(blocktype, "disk") || !strncmp(obj->name, "nvme", 4))
-    obj->subtype = strdup("Disk");
+    obj->subtype_string = strdup("Disk");
   else if (!strcmp(blocktype, "tape"))
-    obj->subtype = strdup("Tape");
+    obj->subtype_string = strdup("Tape");
   else if (!strcmp(blocktype, "cd") || !strcmp(blocktype, "floppy") || !strcmp(blocktype, "optical"))
-    obj->subtype = strdup("Removable Media Device");
+    obj->subtype_string = strdup("Removable Media Device");
   else {
     /* generic, usb mass storage/rbc, usb mass storage/scsi */
   }
@@ -5983,7 +5983,7 @@ hwloc_linuxfs_dax_class_fillinfos(int root_fd,
 
   daxtype = hwloc_obj_get_info_by_name(obj, "DAXType");
   if (daxtype)
-    obj->subtype = strdup(daxtype); /* SPM or NVM */
+    obj->subtype_string = strdup(daxtype); /* SPM or NVM */
 }
 
 static int
@@ -6068,7 +6068,7 @@ hwloc_linuxfs_net_class_fillinfos(int root_fd,
      */
     snprintf(path, sizeof(path), "%s/device/cxi", osdevpath);
     if (!hwloc_access(path, R_OK|X_OK, root_fd)) {
-      obj->subtype = strdup("Slingshot");
+      obj->subtype_string = strdup("Slingshot");
     }
   }
 }
@@ -6235,7 +6235,7 @@ hwloc_linuxfs_bxi_class_fillinfos(int root_fd,
 {
   char path[296]; /* osdevpath <= 256 */
   char tmp[64];
-  obj->subtype = strdup("BXI");
+  obj->subtype_string = strdup("BXI");
 
   snprintf(path, sizeof(path), "%s/uuid", osdevpath);
   if (hwloc_read_path_by_length(path, tmp, sizeof(tmp), root_fd) > 0) {
@@ -6288,7 +6288,7 @@ hwloc_linuxfs_cxi_class_fillinfos(int root_fd,
 {
   char path[296]; /* osdevpath <= 256 */
   char tmp[64];
-  obj->subtype = strdup("Slingshot");
+  obj->subtype_string = strdup("Slingshot");
 
   snprintf(path, sizeof(path), "%s/device/properties/cassini_version", osdevpath);
   if (hwloc_read_path_by_length(path, tmp, sizeof(tmp), root_fd) > 0) {
@@ -6350,7 +6350,7 @@ hwloc_linuxfs_ve_class_fillinfos(int root_fd,
   char path[296]; /* osdevpath <= 256 */
   char tmp[64];
   unsigned val;
-  obj->subtype = strdup("VectorEngine");
+  obj->subtype_string = strdup("VectorEngine");
 
   snprintf(path, sizeof(path), "%s/model", osdevpath); /* in GB */
   if (hwloc_read_path_by_length(path, tmp, sizeof(tmp), root_fd) > 0) {
@@ -6571,7 +6571,7 @@ hwloc_linuxfs_cxlmem_fillinfos(int root_fd,
 {
   char path[310];
   char tmp[64];
-  obj->subtype = strdup("CXLMem");
+  obj->subtype_string = strdup("CXLMem");
 
   snprintf(path, sizeof(path), "%s/ram/size", osdevpath);
   if (hwloc_read_path_by_length(path, tmp, sizeof(tmp), root_fd) > 0) {
@@ -6895,7 +6895,7 @@ done:
   if (!misc)
     goto out_with_infos;
 
-  misc->subtype = strdup("MemoryModule");
+  misc->subtype_string = strdup("MemoryModule");
 
   hwloc__move_infos(&misc->infos, &infos);
   /* FIXME: find a way to identify the corresponding NUMA node and attach these objects there.

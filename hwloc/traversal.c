@@ -932,7 +932,7 @@ hwloc_get_obj_with_same_locality(hwloc_topology_t topology, hwloc_obj_t src,
       if (!hwloc_bitmap_isequal(src->cpuset, obj->cpuset)
           || !hwloc_bitmap_isequal(src->nodeset, obj->nodeset))
         continue;
-      if (subtype && (!obj->subtype || strcasecmp(subtype, obj->subtype)))
+      if (subtype && (!obj->subtype_string || strcasecmp(subtype, obj->subtype_string)))
         continue;
       if (nameprefix && (!obj->name || hwloc_strncasecmp(nameprefix, obj->name, strlen(nameprefix))))
         continue;
@@ -961,7 +961,7 @@ hwloc_get_obj_with_same_locality(hwloc_topology_t topology, hwloc_obj_t src,
         errno = ENOENT;
         return NULL;
       }
-      if (subtype && (!pci->subtype || strcasecmp(subtype, pci->subtype))) {
+      if (subtype && (!pci->subtype_string || strcasecmp(subtype, pci->subtype_string))) {
         errno = ENOENT;
         return NULL;
       }
@@ -980,7 +980,7 @@ hwloc_get_obj_with_same_locality(hwloc_topology_t topology, hwloc_obj_t src,
         if (child->type != HWLOC_OBJ_OS_DEVICE)
           /* FIXME: should never occur currently */
           continue;
-        if (subtype && (!child->subtype || strcasecmp(subtype, child->subtype)))
+        if (subtype && (!child->subtype_string || strcasecmp(subtype, child->subtype_string)))
           continue;
         if (nameprefix && (!child->name || hwloc_strncasecmp(nameprefix, child->name, strlen(nameprefix))))
           continue;

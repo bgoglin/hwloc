@@ -56,49 +56,49 @@ check_subtypes(hwloc_topology_t topo,
          pack2n1subtype, pack2n1tier,
          pack2n2subtype, pack2n2tier);
   printf("  Found    %s(%d) %s(%d) %s(%d) %s(%d) %s(%d)\n",
-         rootn->subtype, get_tier(rootn),
-         pack1n1->subtype, get_tier(pack1n1),
-         pack1n2->subtype, get_tier(pack1n2),
-         pack2n1->subtype, get_tier(pack2n1),
-         pack2n2->subtype, get_tier(pack2n2));
+         rootn->subtype_string, get_tier(rootn),
+         pack1n1->subtype_string, get_tier(pack1n1),
+         pack1n2->subtype_string, get_tier(pack1n2),
+         pack2n1->subtype_string, get_tier(pack2n1),
+         pack2n2->subtype_string, get_tier(pack2n2));
 
   if (rootnsubtype) {
-    assert(rootn->subtype);
-    assert(!strcmp(rootnsubtype, rootn->subtype));
+    assert(rootn->subtype_string);
+    assert(!strcmp(rootnsubtype, rootn->subtype_string));
   } else {
-    assert(!rootn->subtype);
+    assert(!rootn->subtype_string);
   }
   assert(rootntier == get_tier(rootn));
 
   if (pack1n1subtype) {
-    assert(pack1n1->subtype);
-    assert(!strcmp(pack1n1subtype, pack1n1->subtype));
+    assert(pack1n1->subtype_string);
+    assert(!strcmp(pack1n1subtype, pack1n1->subtype_string));
   } else {
-    assert(!pack1n1->subtype);
+    assert(!pack1n1->subtype_string);
   }
   assert(pack1n1tier == get_tier(pack1n1));
 
   if (pack1n2subtype) {
-    assert(pack1n2->subtype);
-    assert(!strcmp(pack1n2subtype, pack1n2->subtype));
+    assert(pack1n2->subtype_string);
+    assert(!strcmp(pack1n2subtype, pack1n2->subtype_string));
   } else {
-    assert(!pack1n2->subtype);
+    assert(!pack1n2->subtype_string);
   }
   assert(pack1n2tier == get_tier(pack1n2));
 
   if (pack2n1subtype) {
-    assert(pack2n1->subtype);
-    assert(!strcmp(pack2n1subtype, pack2n1->subtype));
+    assert(pack2n1->subtype_string);
+    assert(!strcmp(pack2n1subtype, pack2n1->subtype_string));
   } else {
-    assert(!pack2n1->subtype);
+    assert(!pack2n1->subtype_string);
   }
   assert(pack2n1tier == get_tier(pack2n1));
 
   if (pack2n2subtype) {
-    assert(pack2n2->subtype);
-    assert(!strcmp(pack2n2subtype, pack2n2->subtype));
+    assert(pack2n2->subtype_string);
+    assert(!strcmp(pack2n2subtype, pack2n2->subtype_string));
   } else {
-    assert(!pack2n2->subtype);
+    assert(!pack2n2->subtype_string);
   }
   assert(pack2n2tier == get_tier(pack2n2));
 }

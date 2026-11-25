@@ -309,7 +309,7 @@ hwloc_rocm_smi_discover(struct hwloc_topology *topology)
     osdev = hwloc_alloc_setup_object(topology, HWLOC_OBJ_OS_DEVICE, HWLOC_UNKNOWN_INDEX);
     snprintf(buffer, sizeof(buffer), "rsmi%u", i);
     osdev->name = strdup(buffer);
-    osdev->subtype = strdup("RSMI");
+    osdev->subtype_string = strdup("RSMI");
     osdev->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
     osdev->attr->osdev.types = HWLOC_OBJ_OSDEV_GPU | HWLOC_OBJ_OSDEV_COPROC;
 
@@ -569,7 +569,7 @@ hwloc_amd_smi_discover(struct hwloc_topology *topology)
       continue;
     snprintf(buffer, sizeof(buffer), "rsmi%u", enum_info.hip_id);
     osdev->name = strdup(buffer);
-    osdev->subtype = strdup("RSMI");
+    osdev->subtype_string = strdup("RSMI");
     osdev->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
     osdev->attr->osdev.types = HWLOC_OBJ_OSDEV_GPU | HWLOC_OBJ_OSDEV_COPROC;
 

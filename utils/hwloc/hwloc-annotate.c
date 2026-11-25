@@ -106,12 +106,12 @@ static void apply(hwloc_topology_t topology, hwloc_obj_t obj)
         if (infoname || clearinfos)
           apply_infos(&obj->infos);
 	if (subtype) {
-		if (obj->subtype)
-			free(obj->subtype);
+		if (obj->subtype_string)
+			free(obj->subtype_string);
 		if (!strcmp(subtype, ""))
-			obj->subtype = NULL;
+			obj->subtype_string = NULL;
 		else
-			obj->subtype = strdup(subtype);
+			obj->subtype_string = strdup(subtype);
 	}
         if (sizevalue != ~0ULL) {
           if (obj->type == HWLOC_OBJ_NUMANODE)
@@ -434,7 +434,7 @@ static void transform_distances(hwloc_topology_t topology, int topodepth)
       hwloc_obj_t new, old = dist->objs[i];
       if (old->type != old_type)
         continue;
-      if (old_subtype && (!old->subtype || strcasecmp(old_subtype, old->subtype)))
+      if (old_subtype && (!old->subtype_string || strcasecmp(old_subtype, old->subtype_string)))
         continue;
       if (replace_with_NULL) {
         new = NULL;

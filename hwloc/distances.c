@@ -1392,7 +1392,7 @@ hwloc__distances_transform_links(struct hwloc_distances_s *distances)
 
 static __hwloc_inline int is_nvswitch(hwloc_obj_t obj)
 {
-  return obj && obj->subtype && !strcmp(obj->subtype, "NVSwitch");
+  return obj && obj->subtype_string && !strcmp(obj->subtype_string, "NVSwitch");
 }
 
 static int

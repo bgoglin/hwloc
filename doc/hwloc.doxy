@@ -1146,7 +1146,7 @@ following environment variables.
   Setting this environment variable to 0 hides the NUMA nodes (default on POWER).
   Setting to 1 exposes these NUMA nodes (default on non-POWER platforms such as NVIDIA Grace Hopper).
 
-  These NUMA nodes may be recognized by the <em>GPUMemory</em> subtype.
+  These NUMA nodes may be recognized by the <em>GPUMemory</em> subtype string.
   They also have a <em>PCIBusID</em> info attribute to identify the
   corresponding GPU.
   </dd>
@@ -1900,7 +1900,7 @@ anywhere in the topology (to annotate specific objects or
 parts of the topology), even below other Misc objects, and each
 of them may contain multiple attributes (see also \ref faq_annotate).
 
-These Misc objects may have a <tt>subtype</tt> field
+These Misc objects may have a subtype string
 to replace <tt>Misc</tt> with something else in the lstopo
 output.
 
@@ -1914,7 +1914,7 @@ This currently includes:
 <li>
 Memory modules (DIMMs), on Linux when privileged and when
 <tt>dmi-sysfs</tt> is supported by the kernel.
-These objects have a <tt>subtype</tt> field of value <tt>MemoryModule</tt>.
+These objects have a subtype string of value <tt>MemoryModule</tt>.
 They are currently always attached to the root object.
 Their attributes describe the DIMM vendor, model, etc.
 <tt>lstopo -v</tt> displays them as:
@@ -1924,7 +1924,7 @@ Misc(MemoryModule) (P#1 DeviceLocation="Bottom-Slot 2(right)" BankLocation="BANK
 </li>
 <li>
 Displaying process and thread binding in <tt>lstopo \--top</tt>.
-These objects have a subtype field of value <tt>Process</tt> (or <tt>Thread</tt>)
+These objects have a subtype string of value <tt>Process</tt> (or <tt>Thread</tt>)
 and a name attribute made of their PID and program name (or thread ID and name).
 They are attached below the object they are bound to.
 The textual <tt>lstopo</tt> displays them as:
@@ -1960,7 +1960,7 @@ for distinguishing between NICs, GPUs, etc.
 For instance a GPU coprocessor has both ::HWLOC_OBJ_OSDEV_COPROC and
 ::HWLOC_OBJ_OSDEV_GPU bits in this bitmask (see also \ref iodevices_osdev).
 
-Objects may also have an optional <tt>obj->subtype</tt> pointing
+Objects may also have an optional <tt>obj->subtype_string</tt> pointing
 to a better description string (displayed by lstopo either
 in place or after the main <tt>obj->type</tt> attribute):
 <ul>
@@ -2704,7 +2704,7 @@ On the above machine, the first tier would contain both HBM NUMA nodes
 (L\#0 and L\#2), and the CXL memory (L\#4) would be in the third tier.
 NUMA nodes are then annotated accordingly:
 <ul>
-<li> Each node object has its <tt>subtype</tt> field set to <tt>HBM</tt>,
+<li> Each node object has its subtype string set to <tt>HBM</tt>,
  <tt>DRAM</tt> or <tt>CXL-DRAM</tt>
  (see other possible values in \ref attributes_normal).
 <li> Each node also has an attribute <tt>node->attr->numanode.memory_tier</tt>
@@ -4074,7 +4074,7 @@ that match the vast majority of hardware platforms.
 The ::HWLOC_OBJ_GROUP type was designed for cases where this set is not sufficient.
 Groups may be used anywhere to add more structure information to the topology,
 for instance to show that 2 out of 4 NUMA nodes are actually closer than the others.
-When applicable, the <tt>subtype</tt> field describes why a Group
+When applicable, the subtype string describes why a Group
 was actually added (see also \ref attributes_normal).
 
 hwloc currently uses Groups for the following reasons:
@@ -4082,16 +4082,16 @@ hwloc currently uses Groups for the following reasons:
 <li>NUMA parents when memory locality does not match any existing object.</li>
 <li>I/O parents when I/O locality does not match any existing object.</li>
 <li>Distance-based groups made of close objects.</li>
-<li>AMD Core Complex (CCX) (<tt>subtype</tt> is <tt>Complex</tt>, in the x86 detection),
+<li>AMD Core Complex (CCX) (subtype string is <tt>Complex</tt>, in the x86 detection),
  but these objects are usually merged with the L3 caches or Dies.</li>
-<li>AMD Bulldozer dual-core compute units (<tt>subtype</tt> is <tt>ComputeUnit</tt>, in the x86 detection),
+<li>AMD Bulldozer dual-core compute units (subtype string is <tt>ComputeUnit</tt>, in the x86 detection),
  but these objects are usually merged with the L2 caches.</li>
 <li>Intel Extended Topology Enumeration levels such as Module and Tile
  (in the x86 and Windows backends).</li>
 <li>Windows processor groups when HWLOC_WINDOWS_PROCESSOR_GROUP_OBJS=1 is set in the environment
   (except if they contain exactly a single NUMA node, or a single Package, etc.).</li>
-<li>IBM S/390 "Books" on Linux (<tt>subtype</tt> is <tt>Book</tt>).</li>
-<li>Linux Clusters of CPUs (<tt>subtype</tt> is <tt>Cluster</tt>),
+<li>IBM S/390 "Books" on Linux (subtype string is <tt>Book</tt>).</li>
+<li>Linux Clusters of CPUs (subtype string is <tt>Cluster</tt>),
   for instance for ARM cores sharing of some internal cache or bus,
   or x86 cores sharing a L2 cache (since Linux kernel 5.16).
   <tt>HWLOC_DONT_MERGE_CLUSTER_GROUPS=1</tt> may be set in the environment
@@ -4661,7 +4661,7 @@ Their nodeset may then be used for allocating or binding memory buffers.
 
 One may also traverse the list of NUMA nodes until finding some whose
 cpuset matches the target core or PUs.
-The high-bandwidth NUMA nodes may be identified thanks to the <tt>subtype</tt> field
+The high-bandwidth NUMA nodes may be identified thanks to the subtype string
 which is set to <tt>HBM</tt>.
 
 Command-line tools such as <tt>hwloc-bind</tt> may bind memory on the HBM by
@@ -4933,6 +4933,21 @@ Die and MemCache object types are now near their neighbors in the type enum
 (Die between Package and Core, MemCache after NUMANode).
 One should use helpers such hwloc_obj_type_is_normal() instead of assumptions
 about type ordering in the enum.
+
+\section upgrade_to_api_3x_subtype_string Object subtype field renamed into subtype_string
+
+Codes using the subtype string may be updated as follows:
+\verbatim
+#if HWLOC_API_VERSION >= 0x30000
+#define HWLOC_OBJ_SUBTYPE_STRING(obj) (obj)->subtype_string
+#else
+#define HWLOC_OBJ_SUBTYPE_STRING(obj) (obj)->subtype
+#define hwloc_obj_set_subtype(obj) hwloc_obj_set_subtype_string(obj)
+#endif
+...
+/* use HWLOC_OBJ_SUBTYPE_STRING(obj) instead of obj->subtype */
+\endverbatim
+
 
 \section upgrade_to_api_3x_osdev OS device type is now a bitmask
 

@@ -282,7 +282,7 @@ typedef enum {
                           *
                           * NUMA nodes may correspond to different kinds of memory
                           * (DRAM, HBM, CXL-DRAM, etc.). When hwloc is able to guess
-                          * that kind, it is specified in the subtype field of the object.
+                          * that kind, it is specified in the subtype string of the object.
                           * See also \ref attributes_normal in the main documentation.
 			  *
 			  * There is always at least one such object in the topology
@@ -492,7 +492,7 @@ struct hwloc_infos_s {
 struct hwloc_obj {
   /* physical information */
   hwloc_obj_type_t type;		/**< \brief Type of object */
-  char *subtype;			/**< \brief Subtype string to better describe the type field. */
+  char *subtype_string;			/**< \brief Subtype string to better describe the type field. */
 
   unsigned os_index;			/**< \brief OS-provided physical index number.
 					 * It is not guaranteed unique across the entire machine,
@@ -1356,21 +1356,21 @@ hwloc_obj_add_info(hwloc_obj_t obj, const char *name, const char *value);
  */
 HWLOC_DECLSPEC struct hwloc_infos_s * hwloc_topology_get_infos(hwloc_topology_t topology);
 
-/** \brief Set (or replace) the subtype of an object.
+/** \brief Set (or replace) the subtype string of an object.
  *
- * The given \p subtype is copied internally, the caller is responsible
- * for freeing the original \p subtype if needed.
+ * The given \p subtype_string is copied internally, the caller is responsible
+ * for freeing the original \p subtype_string if needed.
  *
- * If another subtype already exists in \p object, it is replaced.
- * The given \p subtype may be \c NULL to remove the existing subtype.
+ * If another subtype string already exists in \p object, it is replaced.
+ * The given \p subtype_string may be \c NULL to remove the existing subtype string.
  *
- * \note This function is mostly meant to initialize the subtype of user-added
+ * \note This function is mostly meant to initialize the subtype string of user-added
  * objects such as groups with hwloc_topology_alloc_group_object().
  *
  * \return \c 0 on success.
  * \return \c -1 with \p errno set to \c ENOMEM on failure to allocate memory.
  */
-HWLOC_DECLSPEC int hwloc_obj_set_subtype(hwloc_topology_t topology, hwloc_obj_t obj, const char *subtype);
+HWLOC_DECLSPEC int hwloc_obj_set_subtype_string(hwloc_topology_t topology, hwloc_obj_t obj, const char *subtype_string);
 
 /** @} */
 
@@ -2893,7 +2893,7 @@ HWLOC_DECLSPEC int hwloc_topology_allow(hwloc_topology_t __hwloc_restrict topolo
  *
  * The new leaf object will not have any \p cpuset.
  *
- * The \p subtype object attribute may be defined with hwloc_obj_set_subtype()
+ * The \p subtype_string object attribute may be defined with hwloc_obj_set_subtype_string()
  * after successful insertion.
  *
  * \return the newly-created object
@@ -2975,7 +2975,7 @@ HWLOC_DECLSPEC int hwloc_topology_free_group_object(hwloc_topology_t topology, h
  * restricted silently.
  * The core will setup the other sets after actual insertion.
  *
- * The \p subtype object attribute may be defined with hwloc_obj_set_subtype()
+ * The \p subtype_string object attribute may be defined with hwloc_obj_set_subtype_string()
  * to display something else than "Group" as the type name for this object in lstopo.
  * Custom name-value info pairs may be added with hwloc_obj_add_info() after
  * insertion.

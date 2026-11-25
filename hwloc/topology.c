@@ -192,7 +192,7 @@ report_insert_error_format_obj(char *buf, size_t buflen, hwloc_obj_t obj)
   snprintf(buf, buflen, "%s (%s%s%s%s%scpuset %s%s%s)",
            typestr,
            indexstr,
-           obj->subtype ? "subtype " : "", obj->subtype ? obj->subtype : "", obj->subtype ? " " : "",
+           obj->subtype_string ? "subtype " : "", obj->subtype_string ? obj->subtype_string : "", obj->subtype_string ? " " : "",
            groupstr,
            cpusetstr,
            nodesetstr ? " nodeset " : "", nodesetstr ? nodesetstr : "");
@@ -449,8 +449,8 @@ hwloc_debug_print_object(int indent __hwloc_attribute_unused, hwloc_obj_t obj)
   hwloc_debug("%s%s%s%s%s", type, idx, *attr ? "(" : "", attr, *attr ? ")" : "");
   if (obj->name)
     hwloc_debug(" name \"%s\"", obj->name);
-  if (obj->subtype)
-    hwloc_debug(" subtype \"%s\"", obj->subtype);
+  if (obj->subtype_string)
+    hwloc_debug(" subtype \"%s\"", obj->subtype_string);
   if (obj->cpuset) {
     hwloc_bitmap_asprintf(&cpuset, obj->cpuset);
     hwloc_debug(" cpuset %s", cpuset);
@@ -502,7 +502,7 @@ struct hwloc_infos_s * hwloc_topology_get_infos(hwloc_topology_t topology)
   return &topology->infos;
 }
 
-int hwloc_obj_set_subtype(hwloc_topology_t topology __hwloc_attribute_unused, hwloc_obj_t obj, const char *subtype)
+int hwloc_obj_set_subtype_string(hwloc_topology_t topology __hwloc_attribute_unused, hwloc_obj_t obj, const char *subtype)
 {
   char *new = NULL;
   if (topology->adopted_shmem_addr) {
@@ -514,9 +514,9 @@ int hwloc_obj_set_subtype(hwloc_topology_t topology __hwloc_attribute_unused, hw
     if (!new)
       return -1;
   }
-  if (obj->subtype)
-    free(obj->subtype);
-  obj->subtype = new;
+  if (obj->subtype_string)
+    free(obj->subtype_string);
+  obj->subtype_string = new;
   return 0;
 }
 
@@ -788,7 +788,7 @@ hwloc__free_object_contents(hwloc_obj_t obj)
   hwloc__free_infos(&obj->infos);
   free(obj->attr);
   free(obj->children);
-  free(obj->subtype);
+  free(obj->subtype_string);
   free(obj->name);
   hwloc_bitmap_free(obj->cpuset);
   hwloc_bitmap_free(obj->complete_cpuset);
@@ -1072,8 +1072,8 @@ hwloc__duplicate_object(struct hwloc_topology *newtopology,
 
   if (src->name)
     newobj->name = hwloc_tma_strdup(tma, src->name);
-  if (src->subtype)
-    newobj->subtype = hwloc_tma_strdup(tma, src->subtype);
+  if (src->subtype_string)
+    newobj->subtype_string = hwloc_tma_strdup(tma, src->subtype_string);
   newobj->userdata = src->userdata;
 
   newobj->total_memory = src->total_memory;
@@ -1545,9 +1545,9 @@ merge_insert_equal(hwloc_obj_t new, hwloc_obj_t old)
     old->name = new->name;
     new->name = NULL;
   }
-  if (new->subtype && !old->subtype) {
-    old->subtype = new->subtype;
-    new->subtype = NULL;
+  if (new->subtype_string && !old->subtype_string) {
+    old->subtype_string = new->subtype_string;
+    new->subtype_string = NULL;
   }
 
   /* Ignore userdata. It will be NULL before load().
@@ -2539,7 +2539,7 @@ hwloc__filter_bridges(hwloc_topology_t topology, hwloc_obj_t root, unsigned dept
 	&& !child->io_first_child
         && (child->type == HWLOC_OBJ_BRIDGE
             || (child->type == HWLOC_OBJ_PCI_DEVICE && (child->attr->pcidev.class_id >> 8) == 0x06
-                && (!child->subtype || strcmp(child->subtype, "NVSwitch"))))) {
+                && (!child->subtype_string || strcmp(child->subtype_string, "NVSwitch"))))) {
       unlink_and_free_single_object(pchild);
       topology->modified = 1;
     }

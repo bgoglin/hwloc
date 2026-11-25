@@ -109,7 +109,7 @@ static hwloc_obj_t insert_misc(hwloc_topology_t topology, hwloc_cpuset_t cpuset,
   if (!obj)
     fprintf(stderr, "Failed to insert process `%s'\n", name);
   else if (subtype)
-    obj->subtype = strdup(subtype);
+    obj->subtype_string = strdup(subtype);
 
   return obj;
 }
