@@ -82,6 +82,10 @@ extern "C" {
 #define HWLOC_OBJ_BRIDGE_HOST HWLOC_NAME_CAPS(OBJ_BRIDGE_HOST)
 #define HWLOC_OBJ_BRIDGE_PCI HWLOC_NAME_CAPS(OBJ_BRIDGE_PCI)
 
+#define hwloc_obj_subtype_t HWLOC_NAME(obj_subtype_t)
+#define hwloc_obj_subtype_e HWLOC_NAME(obj_subtype_e)
+#define HWLOC_OBJ_SUBTYPE_DUMMY HWLOC_NAME_CAPS(OBJ_SUBTYPE_DUMMY)
+
 #define hwloc_obj_osdev_type_e HWLOC_NAME(obj_osdev_type_e)
 #define hwloc_obj_osdev_types_t HWLOC_NAME(obj_osdev_types_t)
 #define HWLOC_OBJ_OSDEV_STORAGE HWLOC_NAME_CAPS(OBJ_OSDEV_STORAGE)

@@ -195,6 +195,9 @@ typedef hwloc_const_bitmap_t hwloc_const_nodeset_t;
 
 /** \brief Type of topology object.
  *
+ * Some objects also have their \p subtype and \p subtype_string fields
+ * better describe their type (e.g. different types of NUMA nodes or OS devices).
+ *
  * \note Do not rely on the ordering or completeness of the values as new ones
  * may be defined in the future!  If you need to compare types, use
  * hwloc_compare_types() instead.
@@ -373,6 +376,18 @@ typedef enum hwloc_obj_bridge_type_e {
   HWLOC_OBJ_BRIDGE_PCI		/**< \brief PCI-side of a bridge. */
 } hwloc_obj_bridge_type_t;
 
+/** \brief The subtype value is a OR'ed set of hwloc_obj_subtype_e */
+typedef hwloc_uint64_t hwloc_obj_subtype_t;
+
+/** \brief Subtype values that may be OR'ed in hwloc_obj_subtype_t
+ * to better describe the type of an object.
+ *
+ * No object use this subtype yet.
+ */
+enum hwloc_obj_subtype_e {
+  HWLOC_OBJ_SUBTYPE_DUMMY /* until actual values are added */
+};
+
 /** \brief Single type of a OS device.
  * Multiple of these may be combined for a single device.
  */
@@ -492,7 +507,10 @@ struct hwloc_infos_s {
 struct hwloc_obj {
   /* physical information */
   hwloc_obj_type_t type;		/**< \brief Type of object */
-  char *subtype_string;			/**< \brief Subtype string to better describe the type field. */
+  hwloc_obj_subtype_t subtype;		/**< \brief OR'ed set of hwloc_obj_subtype_e to better describe the type field */
+  char *subtype_string;			/**< \brief Subtype string to better describe the type field.
+                                         * This is human-readable but possibly less precise than subtype value
+                                         */
 
   unsigned os_index;			/**< \brief OS-provided physical index number.
 					 * It is not guaranteed unique across the entire machine,

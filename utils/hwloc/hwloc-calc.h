@@ -39,7 +39,7 @@ struct hwloc_calc_level {
   int depth;
   hwloc_obj_type_t type;
   union hwloc_obj_attr_u attr;
-  char subtype[32];
+  char subtype_string[32];
   int memory_tier;
   int cpukind;
   int pci_vendor, pci_device;
@@ -97,8 +97,8 @@ hwloc_calc_append_set(hwloc_bitmap_t set, hwloc_const_bitmap_t newset,
 static __hwloc_inline int
 hwloc_calc_check_object_filtered(hwloc_obj_t obj, struct hwloc_calc_level *level)
 {
-  if (level->subtype[0]) {
-    if (!obj->subtype_string || strcasecmp(level->subtype, obj->subtype_string))
+  if (level->subtype_string[0]) {
+    if (!obj->subtype_string || strcasecmp(level->subtype_string, obj->subtype_string))
       return 1;
   }
 
@@ -255,9 +255,9 @@ hwloc_calc_parse_level_filter(hwloc_topology_t topology __hwloc_attribute_unused
   /* assume it's a subtype */
   end = strchr(current, ']');
   subtypelen = end - current;
-  if (subtypelen >= sizeof(level->subtype))
-    subtypelen = sizeof(level->subtype) - 1;
-  snprintf(level->subtype, subtypelen+1, "%s", current);
+  if (subtypelen >= sizeof(level->subtype_string))
+    subtypelen = sizeof(level->subtype_string) - 1;
+  snprintf(level->subtype_string, subtypelen+1, "%s", current);
   return 0;
 }
 
@@ -271,7 +271,7 @@ hwloc_calc_parse_level(struct hwloc_calc_location_context_s *lcontext,
   char *endptr;
   int err;
 
-  level->subtype[0] = '\0';
+  level->subtype_string[0] = '\0';
   level->cpukind = -1;
   level->memory_tier = -1;
   level->pci_device = level->pci_vendor = -1;

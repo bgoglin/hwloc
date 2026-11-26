@@ -1066,6 +1066,7 @@ hwloc__duplicate_object(struct hwloc_topology *newtopology,
   newobj->sibling_rank = src->sibling_rank;
 
   newobj->type = src->type;
+  newobj->subtype = src->subtype;
   newobj->os_index = src->os_index;
   newobj->gp_index = src->gp_index;
   newobj->symmetric_subtree = src->symmetric_subtree;

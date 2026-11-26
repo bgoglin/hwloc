@@ -1953,16 +1953,27 @@ hwloc objects have many generic attributes in the ::hwloc_obj structure,
 for instance their <tt>logical_index</tt> or <tt>os_index</tt>
 (see \ref faq_indexes), <tt>depth</tt> or <tt>name</tt>.
 
+<br/>
+
 The kind of object is first described by the <tt>obj->type</tt>
 generic attribute (an integer).
+In some cases such as NUMA nodes or OS devices, this type covers a wide
+variety of devices.
+Whenever more precise information is needed, objects may also have details
+in their <tt>obj->subtype</tt> bitmask and/or the <tt>obj->subtype_string</tt>
+description string.
+
+<br/>
+
 OS devices also have a specific <tt>obj->attr->osdev.type</tt> bitmask
 for distinguishing between NICs, GPUs, etc.
 For instance a GPU coprocessor has both ::HWLOC_OBJ_OSDEV_COPROC and
 ::HWLOC_OBJ_OSDEV_GPU bits in this bitmask (see also \ref iodevices_osdev).
 
-Objects may also have an optional <tt>obj->subtype_string</tt> pointing
-to a better description string (displayed by lstopo either
-in place or after the main <tt>obj->type</tt> attribute):
+<br/>
+
+The subtype string may also help with many different human-readable strings
+(displayed by lstopo either in place or after the main <tt>obj->type</tt> attribute):
 <ul>
 <li>NUMA nodes:
 subtype <tt>DRAM</tt> (for usual main memory),

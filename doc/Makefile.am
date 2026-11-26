@@ -275,6 +275,8 @@ man3_object_types_DATA = \
         $(DOX_MAN_DIR)/man3/HWLOC_OBJ_BRIDGE_PCI.3 \
         $(DOX_MAN_DIR)/man3/hwloc_obj_bridge_type_e.3 \
         $(DOX_MAN_DIR)/man3/hwloc_obj_bridge_type_t.3 \
+        $(DOX_MAN_DIR)/man3/hwloc_obj_subtype_e.3 \
+        $(DOX_MAN_DIR)/man3/hwloc_obj_subtype_t.3 \
         $(DOX_MAN_DIR)/man3/HWLOC_OBJ_OSDEV_STORAGE.3 \
         $(DOX_MAN_DIR)/man3/HWLOC_OBJ_OSDEV_DMA.3 \
         $(DOX_MAN_DIR)/man3/HWLOC_OBJ_OSDEV_GPU.3 \

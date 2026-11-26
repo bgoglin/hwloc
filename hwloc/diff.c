@@ -132,6 +132,8 @@ hwloc_diff_trees(hwloc_topology_t topo1, hwloc_obj_t obj1,
 
 	if (obj1->type != obj2->type)
 		goto out_too_complex;
+	if (obj1->subtype != obj2->subtype)
+		goto out_too_complex;
 	if ((!obj1->subtype_string) != (!obj2->subtype_string)
 	    || (obj1->subtype_string && strcmp(obj1->subtype_string, obj2->subtype_string)))
 		goto out_too_complex;
