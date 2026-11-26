@@ -93,6 +93,10 @@ extern "C" {
 #define HWLOC_OBJ_OSDEV_COPROC HWLOC_NAME_CAPS(OBJ_OSDEV_COPROC)
 #define HWLOC_OBJ_OSDEV_MEMORY HWLOC_NAME_CAPS(OBJ_OSDEV_MEMORY)
 
+#define hwloc_obj_subtype_t HWLOC_NAME(obj_subtype_t)
+#define hwloc_obj_subtype_e HWLOC_NAME(obj_subtype_e)
+#define HWLOC_OBJ_SUBTYPE_DUMMY HWLOC_NAME_CAPS(OBJ_SUBTYPE_DUMMY)
+
 #define hwloc_compare_types HWLOC_NAME(compare_types)
 
 #define hwloc_obj HWLOC_NAME(obj)

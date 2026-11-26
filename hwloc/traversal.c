@@ -745,6 +745,21 @@ hwloc_obj_attr_snprintf(char * __hwloc_restrict string, size_t size,
   tmp += res;
   tmplen -= res;
 
+  /* print subtype value if verbose */
+  if (verbose && obj->subtype) {
+    res = hwloc_snprintf(tmp, tmplen, "%ssubtype=0x%llx",
+                         prefix, (unsigned long long) obj->subtype);
+    if (res < 0)
+      return -1;
+    ret += res;
+    if (ret > 0)
+      prefix = separator;
+    if (res >= tmplen)
+      res = tmplen>0 ? (int)tmplen - 1 : 0;
+    tmp += res;
+    tmplen -= res;
+  }
+
   /* printf type-specific attributes */
   res = 0;
   switch (obj->type) {

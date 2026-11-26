@@ -145,6 +145,8 @@ hwloc__xml_import_object_attr(struct hwloc_topology *topology,
     if (obj->name)
       free(obj->name);
     obj->name = strdup(value);
+  } else if (!strcmp(name, "subtype_value")) {
+    obj->subtype = strtoull(value, NULL, 0);
   } else if (!strcmp(name, "subtype")) {
     if (obj->subtype_string)
       free(obj->subtype_string);
@@ -1031,6 +1033,7 @@ hwloc__xml_import_object(hwloc_topology_t topology,
       obj->attr->osdev.types = 0;
       break;
     }
+    /* TODO update the new subtype */
   }
 
   /* generate PCI localities from top level bridges or pcidevs if importing from v2 */
@@ -2549,6 +2552,10 @@ hwloc__xml_export_object_contents (hwloc__xml_export_state_t state, hwloc_topolo
       state->new_prop(state, "name", name);
       free(name);
     }
+  }
+  if (obj->subtype && !v2export) {
+    sprintf(tmp, "%llu", (unsigned long long) obj->subtype);
+    state->new_prop(state, "subtype_value", tmp);
   }
   if (obj->subtype_string) {
     char *subtype = hwloc__xml_export_safestrdup(obj->subtype_string);

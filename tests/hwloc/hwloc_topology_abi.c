@@ -153,7 +153,7 @@ int main(void)
      * adding fields may be OK. changing/removing likely isn't.
      */
     size = sizeof(struct hwloc_obj);
-    assert(size == 248);
+    assert(size == 256);
     size = sizeof(union hwloc_obj_attr_u);
     assert(size == 48);
     size = sizeof(struct hwloc_info_s);
