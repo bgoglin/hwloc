@@ -311,7 +311,7 @@ hwloc_rocm_smi_discover(struct hwloc_topology *topology)
     osdev->name = strdup(buffer);
     osdev->subtype_string = strdup("RSMI");
     osdev->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
-    osdev->attr->osdev.types = HWLOC_OBJ_OSDEV_GPU | HWLOC_OBJ_OSDEV_COPROC;
+    osdev->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_GPU | HWLOC_OSDEV_SUBTYPE_COPROC;
 
     hwloc_obj_add_info(osdev, "GPUVendor", "AMD");
 
@@ -571,7 +571,7 @@ hwloc_amd_smi_discover(struct hwloc_topology *topology)
     osdev->name = strdup(buffer);
     osdev->subtype_string = strdup("RSMI");
     osdev->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
-    osdev->attr->osdev.types = HWLOC_OBJ_OSDEV_GPU | HWLOC_OBJ_OSDEV_COPROC;
+    osdev->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_GPU | HWLOC_OSDEV_SUBTYPE_COPROC;
 
     /* only AMD GPUs are enable in amdsmi_init() */
     hwloc_obj_add_info(osdev, "GPUVendor", "AMD");

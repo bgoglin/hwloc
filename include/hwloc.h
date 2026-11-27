@@ -383,62 +383,51 @@ typedef hwloc_uint64_t hwloc_obj_subtype_t;
  * to better describe the type of an object.
  */
 enum hwloc_obj_subtype_e {
-  HWLOC_OBJ_SUBTYPE_DUMMY /* until actual values are added */
+  /* OS device subtypes */
+  HWLOC_OSDEV_SUBTYPE_STORAGE = (1ULL<<0),     /**< \brief Operating system storage device (e.g. block).
+                                                * For instance "sda" or "pmem0" on Linux,
+                                                * or "dax0.0" if backed by non-volatile memory
+                                                * (may be combined with ::HWLOC_OSDEV_SUBTYPE_MEMORY).
+                                                * \hideinitializer
+                                                */
+  HWLOC_OSDEV_SUBTYPE_MEMORY = (1ULL<<1),      /**< \brief Operating system memory device.
+                                                * For instance "dax2.0" on Linux,
+                                                * either for normal DRAM when not exposed as a NUMA node (e.g. CXL),
+                                                * special-purpose memory (SPM), high-bandwidth memory (HBM),
+                                                * or non-volatile memory (may be combined with ::HWLOC_OSDEV_SUBTYPE_STORAGE).
+                                                * \hideinitializer
+                                                */
+  HWLOC_OSDEV_SUBTYPE_GPU = (1ULL<<2),         /**< \brief Operating system GPU device.
+                                                * For instance ":0.0" for a GL display,
+                                                * "card0" for a Linux DRM device,
+                                                * "cuda0", "rsmi1", "ze0.0" for driver-specific GPU handles
+                                                * (may be combined with ::HWLOC_OSDEV_SUBTYPE_COPROC).
+                                                * \hideinitializer
+                                                */
+  HWLOC_OSDEV_SUBTYPE_COPROC = (1ULL<<3),      /**< \brief Operating system co-processor device.
+                                                * For instance "opencl0d0" for a OpenCL device,
+                                                * "cuda0", "rsmi1", "ze0.0" for driver-specific GPU handles.
+                                                * (may be combined with ::HWLOC_OSDEV_SUBTYPE_GPU).
+                                                * \hideinitializer
+                                                */
+  HWLOC_OSDEV_SUBTYPE_NETWORK = (1ULL<<4),     /**< \brief Operating system network device.
+                                                * For instance the "eth0" interface,
+                                                * "bxi0" Atos/Bull BXI HCA,
+                                                * as well as OpenFabrics HCA.
+                                                * (may be combined with ::HWLOC_OSDEV_SUBTYPE_OPENFABRICS).
+                                                * \hideinitializer
+                                                */
+  HWLOC_OSDEV_SUBTYPE_OPENFABRICS = (1ULL<<5), /**< \brief Operating system OpenFabrics device.
+                                                * For instance the "mlx4_0" InfiniBand HCA,
+                                                * or "hfi1_0" Omni-Path interface.
+                                                * (usually combined with ::HWLOC_OSDEV_SUBTYPE_NETWORK).
+                                                * \hideinitializer
+                                                */
+  HWLOC_OSDEV_SUBTYPE_DMA = (1ULL<<6)	       /**< \brief Operating system dma engine device.
+                                                * For instance the "dma0chan0" DMA channel on Linux.
+                                                * \hideinitializer
+                                                */
 };
-
-/** \brief Single type of a OS device.
- * Multiple of these may be combined for a single device.
- */
-enum hwloc_obj_osdev_type_e {
-  HWLOC_OBJ_OSDEV_STORAGE = (1ULL<<0),     /**< \brief Operating system storage device (e.g. block).
-                                            * For instance "sda" or "pmem0" on Linux,
-                                            * or "dax0.0" if backed by non-volatile memory
-                                            * (may be combined with ::HWLOC_OBJ_OSDEV_MEMORY).
-                                            * \hideinitializer
-                                            */
-  HWLOC_OBJ_OSDEV_MEMORY = (1ULL<<1),      /**< \brief Operating system memory device.
-                                            * For instance "dax2.0" on Linux,
-                                            * either for normal DRAM when not exposed as a NUMA node (e.g. CXL),
-                                            * special-purpose memory (SPM), high-bandwidth memory (HBM),
-                                            * or non-volatile memory (may be combined with ::HWLOC_OBJ_OSDEV_STORAGE).
-                                            * \hideinitializer
-                                            */
-  HWLOC_OBJ_OSDEV_GPU = (1ULL<<2),         /**< \brief Operating system GPU device.
-                                            * For instance ":0.0" for a GL display,
-                                            * "card0" for a Linux DRM device,
-                                            * "cuda0", "rsmi1", "ze0.0" for driver-specific GPU handles
-                                            * (may be combined with ::HWLOC_OBJ_OSDEV_COPROC).
-                                            * \hideinitializer
-                                            */
-  HWLOC_OBJ_OSDEV_COPROC = (1ULL<<3),      /**< \brief Operating system co-processor device.
-                                            * For instance "opencl0d0" for a OpenCL device,
-                                            * "cuda0", "rsmi1", "ze0.0" for driver-specific GPU handles.
-                                            * (may be combined with ::HWLOC_OBJ_OSDEV_GPU).
-                                            * \hideinitializer
-                                            */
-  HWLOC_OBJ_OSDEV_NETWORK = (1ULL<<4),     /**< \brief Operating system network device.
-                                            * For instance the "eth0" interface,
-                                            * "bxi0" Atos/Bull BXI HCA,
-                                            * as well as OpenFabrics HCA.
-                                            * (may be combined with ::HWLOC_OBJ_OSDEV_OPENFABRICS).
-                                            * \hideinitializer
-                                            */
-  HWLOC_OBJ_OSDEV_OPENFABRICS = (1ULL<<5), /**< \brief Operating system OpenFabrics device.
-                                            * For instance the "mlx4_0" InfiniBand HCA,
-                                            * or "hfi1_0" Omni-Path interface.
-                                            * (usually combined with ::HWLOC_OBJ_OSDEV_NETWORK).
-                                            * \hideinitializer
-                                            */
-  HWLOC_OBJ_OSDEV_DMA = (1ULL<<6)	   /**< \brief Operating system dma engine device.
-                                            * For instance the "dma0chan0" DMA channel on Linux.
-                                            * \hideinitializer
-                                            */
-};
-
-/** \brief Type(s) of a OS device.
- * OR'ed set of ::hwloc_obj_osdev_type_e.
- */
-typedef unsigned long hwloc_obj_osdev_types_t;
 
 /** \brief Compare the depth of two object types
  *
@@ -808,7 +797,7 @@ union hwloc_obj_attr_u {
 
   /** \brief OS Device specific Object Attributes */
   struct hwloc_osdev_attr_s {
-    hwloc_obj_osdev_types_t types; /**< \brief OR'ed set of at least one ::hwloc_obj_osdev_type_e. */
+    hwloc_obj_subtype_t types; /**< \brief OR'ed set of at least one ::hwloc_obj_subtype_e. */
   } osdev;
 };
 

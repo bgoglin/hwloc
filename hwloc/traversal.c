@@ -329,43 +329,43 @@ hwloc__type_match(const char *string,
 }
 
 static int
-hwloc__osdev_type_sscanf(const char *string, hwloc_obj_osdev_types_t *ostype)
+hwloc__osdev_subtype_sscanf(const char *string, hwloc_obj_subtype_t *ostype)
 {
   if (hwloc__type_match(string, "storage", 4)
       || hwloc__type_match(string, "block", 4)) { /* backward compat with v2.x */
-    *ostype = HWLOC_OBJ_OSDEV_STORAGE;
+    *ostype = HWLOC_OSDEV_SUBTYPE_STORAGE;
     return 1;
   } else if (hwloc__type_match(string, "memory", 3)) {
-    *ostype = HWLOC_OBJ_OSDEV_MEMORY;
+    *ostype = HWLOC_OSDEV_SUBTYPE_MEMORY;
     return 1;
   } else if (hwloc__type_match(string, "network", 3)) {
-    *ostype = HWLOC_OBJ_OSDEV_NETWORK;
+    *ostype = HWLOC_OSDEV_SUBTYPE_NETWORK;
     return 1;
   } else if (hwloc__type_match(string, "ofed", 4)
              || hwloc__type_match(string, "openfabrics", 7)) {
-    *ostype = HWLOC_OBJ_OSDEV_OPENFABRICS;
+    *ostype = HWLOC_OSDEV_SUBTYPE_OPENFABRICS;
     return 1;
   } else if (hwloc__type_match(string, "dma", 3)) {
-    *ostype = HWLOC_OBJ_OSDEV_DMA;
+    *ostype = HWLOC_OSDEV_SUBTYPE_DMA;
     return 1;
   } else if (hwloc__type_match(string, "gpu", 3)) {
-    *ostype = HWLOC_OBJ_OSDEV_GPU;
+    *ostype = HWLOC_OSDEV_SUBTYPE_GPU;
     return 1;
   } else if (hwloc__type_match(string, "coproc", 5)
 	     || hwloc__type_match(string, "co-processor", 6)) {
-    *ostype = HWLOC_OBJ_OSDEV_COPROC;
+    *ostype = HWLOC_OSDEV_SUBTYPE_COPROC;
     return 1;
   }
   return 0;
 }
 
 static int
-hwloc__osdev_types_sscanf(const char *string, unsigned long *ostype)
+hwloc__osdev_subtypes_sscanf(const char *string, hwloc_obj_subtype_t *ostype)
 {
   while (1) {
     unsigned long new;
     const char *next;
-    if (hwloc__osdev_type_sscanf(string, &new))
+    if (hwloc__osdev_subtype_sscanf(string, &new))
       *ostype |= new;
     next = strchr(string, ',');
     if (!next)
@@ -387,7 +387,7 @@ hwloc_type_sscanf(const char *string, hwloc_obj_type_t *typep,
   unsigned depthattr = (unsigned) -1;
   hwloc_obj_cache_type_t cachetypeattr = (hwloc_obj_cache_type_t) -1; /* unspecified */
   hwloc_obj_bridge_type_t ubtype = (hwloc_obj_bridge_type_t) -1;
-  hwloc_obj_osdev_types_t ostype = 0; /* none */
+  hwloc_obj_subtype_t ostype = 0; /* none */
   char *end;
 
   /* Never match the ending \0 since we want to match things like core:2 too.
@@ -399,17 +399,15 @@ hwloc_type_sscanf(const char *string, hwloc_obj_type_t *typep,
   if (!hwloc_strncasecmp(string, "osdev[", 6)) {
     /* proper "OSDev[type]" */
     type = HWLOC_OBJ_OS_DEVICE;
-    ostype = 0;
-    hwloc__osdev_types_sscanf(string+6, &ostype);
+    hwloc__osdev_subtypes_sscanf(string+6, &ostype);
   } else if (!hwloc_strncasecmp(string, "os[", 3)) {
     /* shorter "OS[type]" */
     type = HWLOC_OBJ_OS_DEVICE;
-    ostype = 0;
-    hwloc__osdev_types_sscanf(string+3, &ostype);
+    hwloc__osdev_subtypes_sscanf(string+3, &ostype);
   } else if (hwloc__type_match(string, "osdev", 2)) {
     /* basic "OSDev" without type */
     type = HWLOC_OBJ_OS_DEVICE;
-  } else if (hwloc__osdev_type_sscanf(string, &ostype)) {
+  } else if (hwloc__osdev_subtype_sscanf(string, &ostype)) {
     /* ugly osdev type without "osdev" prefix, parsed here to avoid conflicts coproc/core/etc below */
     type = HWLOC_OBJ_OS_DEVICE;
 
@@ -562,30 +560,30 @@ static const char* hwloc_obj_cache_type_letter(hwloc_obj_cache_type_t type)
   }
 }
 
-struct _hwloc_osdev_type_names {
-  hwloc_obj_osdev_types_t type;
+struct _hwloc_osdev_subtype_name {
+  hwloc_obj_subtype_t subtype;
   const char *name;
   const char *longname;
 };
-#define _HWLOC_OSDEV_TYPE_NAMES_NR 7
-struct _hwloc_osdev_type_names names[_HWLOC_OSDEV_TYPE_NAMES_NR] = {
+#define _HWLOC_OSDEV_SUBTYPE_NAMES_NR 7
+struct _hwloc_osdev_subtype_name names[_HWLOC_OSDEV_SUBTYPE_NAMES_NR] = {
   /* Memory before Storage so that Memory is kept in short mode, OFED before Net, CoProc before GPU. */
-  { HWLOC_OBJ_OSDEV_MEMORY, "Mem", "Memory" },
-  { HWLOC_OBJ_OSDEV_STORAGE, "Storage", "Storage" },
-  { HWLOC_OBJ_OSDEV_OPENFABRICS, "OFED", "OpenFabrics" },
-  { HWLOC_OBJ_OSDEV_NETWORK, "Net", "Network" },
-  { HWLOC_OBJ_OSDEV_COPROC, "CoProc", "Co-Processor" },
-  { HWLOC_OBJ_OSDEV_GPU, "GPU", "GPU" },
-  { HWLOC_OBJ_OSDEV_DMA, "DMA", "DMA" }
+  { HWLOC_OSDEV_SUBTYPE_MEMORY, "Mem", "Memory" },
+  { HWLOC_OSDEV_SUBTYPE_STORAGE, "Storage", "Storage" },
+  { HWLOC_OSDEV_SUBTYPE_OPENFABRICS, "OFED", "OpenFabrics" },
+  { HWLOC_OSDEV_SUBTYPE_NETWORK, "Net", "Network" },
+  { HWLOC_OSDEV_SUBTYPE_COPROC, "CoProc", "Co-Processor" },
+  { HWLOC_OSDEV_SUBTYPE_GPU, "GPU", "GPU" },
+  { HWLOC_OSDEV_SUBTYPE_DMA, "DMA", "DMA" }
 };
 
 static int
 hwloc__osdev_type_snprintf_short(char * __hwloc_restrict string, size_t size,
-                                 hwloc_obj_osdev_types_t ostype, int longnames)
+                                 hwloc_obj_subtype_t ostype, int longnames)
 {
   unsigned i;
-  for(i=0; i<_HWLOC_OSDEV_TYPE_NAMES_NR; i++)
-    if (ostype & names[i].type)
+  for(i=0; i<_HWLOC_OSDEV_SUBTYPE_NAMES_NR; i++)
+    if (ostype & names[i].subtype)
       return hwloc_snprintf(string, size, "%s", longnames ? names[i].longname : names[i].name); /* -Wformat-security and OSX want "%s" first because non-string-literal argument */
   /* ostype==0 or unknown */
   return hwloc_snprintf(string, size, longnames ? "OSDev" : "OS");
@@ -593,7 +591,7 @@ hwloc__osdev_type_snprintf_short(char * __hwloc_restrict string, size_t size,
 
 static int
 hwloc__osdev_type_snprintf_normal(char * __hwloc_restrict string, size_t size,
-                                  hwloc_obj_osdev_types_t ostype, int longnames)
+                                  hwloc_obj_subtype_t ostype, int longnames)
 {
   char prefix = '[';
   char *tmp = string;
@@ -611,8 +609,8 @@ hwloc__osdev_type_snprintf_normal(char * __hwloc_restrict string, size_t size,
 
   while (ostype) {
     unsigned i;
-    for(i=0; i<_HWLOC_OSDEV_TYPE_NAMES_NR; i++) {
-      if (ostype & names[i].type) {
+    for(i=0; i<_HWLOC_OSDEV_SUBTYPE_NAMES_NR; i++) {
+      if (ostype & names[i].subtype) {
         res = hwloc_snprintf(tmp, tmplen, "%c%s", prefix, longnames ? names[i].longname : names[i].name);
         if (res < 0)
           return -1;
@@ -622,7 +620,7 @@ hwloc__osdev_type_snprintf_normal(char * __hwloc_restrict string, size_t size,
         tmp += res;
         tmplen -= res;
         prefix = ',';
-        ostype &= ~names[i].type;
+        ostype &= ~names[i].subtype;
       }
     }
   }

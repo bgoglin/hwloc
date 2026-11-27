@@ -58,7 +58,7 @@ int main(void)
 	assert(os->type == HWLOC_OBJ_OS_DEVICE);
 	printf("found OS object subtype %lu lindex %u name %s\n",
 	       (unsigned long) os->attr->osdev.types, os->logical_index, os->name);
-	assert(os->attr->osdev.types == (HWLOC_OBJ_OSDEV_OPENFABRICS|HWLOC_OBJ_OSDEV_NETWORK));
+	assert(os->attr->osdev.types == (HWLOC_OSDEV_SUBTYPE_OPENFABRICS|HWLOC_OSDEV_SUBTYPE_NETWORK));
 	if (strcmp(ibv_get_device_name(dev), os->name))
 	  assert(0);
       }
