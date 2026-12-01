@@ -995,7 +995,7 @@ hwloc__xml_import_object(hwloc_topology_t topology,
           obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_STORAGE;
       } else {
         /* anything else is STORAGE */
-        obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_STORAGE;
+        obj->attr->osdev.types = HWLOC_OBJ_OSDEV_BLOCK;
       }
       break;
     case 1: /* v2 GPU */
