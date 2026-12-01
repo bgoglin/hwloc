@@ -76,7 +76,7 @@ cpp.out: include/hwloc/autogen/config.h
 needed: cpp.out
 	@echo "# Finding needed renaming"
 	@if cat cpp.out \
-		| sed -e 's/__attribute__((__deprecated__(.*)));//' \
+		| sed -e 's/__attribute__((__deprecated__(.*)))//' \
 		| sed -e 's/foobar_ ##   hwloc_ ## /foobar_hwloc_/g' \
 		| sed -e 's/FOOBAR_ ##   hwloc_ ## /FOOBAR_hwloc_/g' \
 		| sed -e 's/hwloc_uint64_t/uint64_t/g' \
