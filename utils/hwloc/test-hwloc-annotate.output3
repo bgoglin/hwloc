@@ -40,7 +40,7 @@
               <object type="Bridge" gp_index="709" id="obj709" bridge_type="1-1" depth="4" bridge_pci="0000:[33-36]" pci_busid="0000:32:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                 <object type="Bridge" gp_index="645" id="obj645" bridge_type="1-1" depth="5" bridge_pci="0000:[34-34]" pci_busid="0000:33:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="581" id="obj581" pci_busid="0000:34:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="802" id="obj802" name="nvml0" osdev_type="12">
+                    <object type="OSDev" gp_index="802" id="obj802" name="nvml0" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -51,7 +51,7 @@
                 </object>
                 <object type="Bridge" gp_index="502" id="obj502" bridge_type="1-1" depth="5" bridge_pci="0000:[36-36]" pci_busid="0000:33:10.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="452" id="obj452" pci_busid="0000:36:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="803" id="obj803" name="nvml1" osdev_type="12">
+                    <object type="OSDev" gp_index="803" id="obj803" name="nvml1" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -66,7 +66,7 @@
               <object type="Bridge" gp_index="391" id="obj391" bridge_type="1-1" depth="4" bridge_pci="0000:[38-3b]" pci_busid="0000:37:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                 <object type="Bridge" gp_index="322" id="obj322" bridge_type="1-1" depth="5" bridge_pci="0000:[39-39]" pci_busid="0000:38:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="669" id="obj669" pci_busid="0000:39:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="804" id="obj804" name="nvml2" osdev_type="12">
+                    <object type="OSDev" gp_index="804" id="obj804" name="nvml2" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -77,7 +77,7 @@
                 </object>
                 <object type="Bridge" gp_index="594" id="obj594" bridge_type="1-1" depth="5" bridge_pci="0000:[3b-3b]" pci_busid="0000:38:10.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="303" id="obj303" pci_busid="0000:3b:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="805" id="obj805" name="nvml3" osdev_type="12">
+                    <object type="OSDev" gp_index="805" id="obj805" name="nvml3" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -98,7 +98,7 @@
               <object type="Bridge" gp_index="332" id="obj332" bridge_type="1-1" depth="4" bridge_pci="0000:[56-59]" pci_busid="0000:55:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                 <object type="Bridge" gp_index="677" id="obj677" bridge_type="1-1" depth="5" bridge_pci="0000:[57-57]" pci_busid="0000:56:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="619" id="obj619" pci_busid="0000:57:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="806" id="obj806" name="nvml4" osdev_type="12">
+                    <object type="OSDev" gp_index="806" id="obj806" name="nvml4" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -109,7 +109,7 @@
                 </object>
                 <object type="Bridge" gp_index="541" id="obj541" bridge_type="1-1" depth="5" bridge_pci="0000:[59-59]" pci_busid="0000:56:10.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="484" id="obj484" pci_busid="0000:59:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="807" id="obj807" name="nvml5" osdev_type="12">
+                    <object type="OSDev" gp_index="807" id="obj807" name="nvml5" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -124,7 +124,7 @@
               <object type="Bridge" gp_index="599" id="obj599" bridge_type="1-1" depth="4" bridge_pci="0000:[5b-5e]" pci_busid="0000:5a:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                 <object type="Bridge" gp_index="531" id="obj531" bridge_type="1-1" depth="5" bridge_pci="0000:[5c-5c]" pci_busid="0000:5b:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="468" id="obj468" pci_busid="0000:5c:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="808" id="obj808" name="nvml6" osdev_type="12">
+                    <object type="OSDev" gp_index="808" id="obj808" name="nvml6" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -135,7 +135,7 @@
                 </object>
                 <object type="Bridge" gp_index="396" id="obj396" bridge_type="1-1" depth="5" bridge_pci="0000:[5e-5e]" pci_busid="0000:5b:10.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="336" id="obj336" pci_busid="0000:5e:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="809" id="obj809" name="nvml7" osdev_type="12">
+                    <object type="OSDev" gp_index="809" id="obj809" name="nvml7" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -206,7 +206,7 @@
               <object type="Bridge" gp_index="475" id="obj475" bridge_type="1-1" depth="4" bridge_pci="0000:[b6-b9]" pci_busid="0000:b5:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                 <object type="Bridge" gp_index="412" id="obj412" bridge_type="1-1" depth="5" bridge_pci="0000:[b7-b7]" pci_busid="0000:b6:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="348" id="obj348" pci_busid="0000:b7:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="810" id="obj810" name="nvml8" osdev_type="12">
+                    <object type="OSDev" gp_index="810" id="obj810" name="nvml8" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -217,7 +217,7 @@
                 </object>
                 <object type="Bridge" gp_index="682" id="obj682" bridge_type="1-1" depth="5" bridge_pci="0000:[b9-b9]" pci_busid="0000:b6:10.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="628" id="obj628" pci_busid="0000:b9:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="811" id="obj811" name="nvml9" osdev_type="12">
+                    <object type="OSDev" gp_index="811" id="obj811" name="nvml9" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -232,7 +232,7 @@
               <object type="Bridge" gp_index="330" id="obj330" bridge_type="1-1" depth="4" bridge_pci="0000:[bb-be]" pci_busid="0000:ba:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                 <object type="Bridge" gp_index="673" id="obj673" bridge_type="1-1" depth="5" bridge_pci="0000:[bc-bc]" pci_busid="0000:bb:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="613" id="obj613" pci_busid="0000:bc:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="812" id="obj812" name="nvml10" osdev_type="12">
+                    <object type="OSDev" gp_index="812" id="obj812" name="nvml10" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -243,7 +243,7 @@
                 </object>
                 <object type="Bridge" gp_index="536" id="obj536" bridge_type="1-1" depth="5" bridge_pci="0000:[be-be]" pci_busid="0000:bb:10.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="481" id="obj481" pci_busid="0000:be:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="813" id="obj813" name="nvml11" osdev_type="12">
+                    <object type="OSDev" gp_index="813" id="obj813" name="nvml11" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -286,7 +286,7 @@
               <object type="Bridge" gp_index="296" id="obj296" bridge_type="1-1" depth="4" bridge_pci="0000:[df-e2]" pci_busid="0000:de:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                 <object type="Bridge" gp_index="649" id="obj649" bridge_type="1-1" depth="5" bridge_pci="0000:[e0-e0]" pci_busid="0000:df:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="315" id="obj315" pci_busid="0000:e0:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="814" id="obj814" name="nvml12" osdev_type="12">
+                    <object type="OSDev" gp_index="814" id="obj814" name="nvml12" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -297,7 +297,7 @@
                 </object>
                 <object type="Bridge" gp_index="504" id="obj504" bridge_type="1-1" depth="5" bridge_pci="0000:[e2-e2]" pci_busid="0000:df:10.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="602" id="obj602" pci_busid="0000:e2:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="815" id="obj815" name="nvml13" osdev_type="12">
+                    <object type="OSDev" gp_index="815" id="obj815" name="nvml13" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -312,7 +312,7 @@
               <object type="Bridge" gp_index="535" id="obj535" bridge_type="1-1" depth="4" bridge_pci="0000:[e4-e7]" pci_busid="0000:e3:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                 <object type="Bridge" gp_index="470" id="obj470" bridge_type="1-1" depth="5" bridge_pci="0000:[e5-e5]" pci_busid="0000:e4:00.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="406" id="obj406" pci_busid="0000:e5:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="816" id="obj816" name="nvml14" osdev_type="12">
+                    <object type="OSDev" gp_index="816" id="obj816" name="nvml14" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>
@@ -323,7 +323,7 @@
                 </object>
                 <object type="Bridge" gp_index="331" id="obj331" bridge_type="1-1" depth="5" bridge_pci="0000:[e7-e7]" pci_busid="0000:e4:10.0" pci_type="0604 [10b5:9781] [10b5:9781] b0 00" pci_link_speed="15.753846">
                   <object type="PCIDev" gp_index="690" id="obj690" pci_busid="0000:e7:00.0" pci_type="0302 [10de:1db8] [10de:131d] a1 00" pci_link_speed="15.753846">
-                    <object type="OSDev" gp_index="817" id="obj817" name="nvml15" osdev_type="12">
+                    <object type="OSDev" gp_index="817" id="obj817" name="nvml15" subtype_value="0xc">
                       <info name="Backend" value="NVML"/>
                       <info name="GPUVendor" value="NVIDIA Corporation"/>
                       <info name="GPUModel" value="Tesla V100-SXM3-32GB-H"/>

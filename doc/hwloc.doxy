@@ -1965,10 +1965,9 @@ description string.
 
 <br/>
 
-OS devices also have a specific <tt>obj->attr->osdev.type</tt> bitmask
-for distinguishing between NICs, GPUs, etc.
-For instance a GPU coprocessor has both ::HWLOC_OSDEV_SUBTYPE_COPROC and
-::HWLOC_OSDEV_SUBTYPE_GPU bits in this bitmask (see also \ref iodevices_osdev).
+The subtype bitmask may for instance specify that an OS device corresponds
+to a GPU coprocessor by containing both ::HWLOC_OSDEV_SUBTYPE_COPROC and
+::HWLOC_OSDEV_SUBTYPE_GPU bits (see also \ref iodevices_osdev).
 
 <br/>
 
@@ -4960,9 +4959,10 @@ Codes using the subtype string may be updated as follows:
 \endverbatim
 
 
-\section upgrade_to_api_3x_osdev OS device type is now a bitmask
+\section upgrade_to_api_3x_osdev OS device type is now a bitmask subtype
 
-The OS device "type" attribute is now a bitmask named "types".
+The OS device "type" attribute is now a bitmask stored in the main "subtype" field.
+Hence hwloc_obj_osdev_type_t disappears in favor of the generic ::hwloc_obj_subtype_t.
 Instead of a single value, many existing devices now combine two values.
 <ul>
 <li>"Block" OS devices are now "Storage" (for actual Block devices)
@@ -4979,19 +4979,48 @@ Values are renamed with prefix HWLOC_OSDEV_SUBTYPE_, for instance
 HWLOC_OBJ_OSDEV_GPU is now ::HWLOC_OSDEV_SUBTYPE_GPU.
 <br/>
 
-Type hwloc_obj_osdev_type_t is also replaced by the generic ::hwloc_obj_subtype_t.
-<br/>
-
 Codes looking OS device types should be updated as follows:
 \verbatim
 #if HWLOC_API_VERSION >= 0x30000
-  if (obj->type == HWLOC_OBJ_OS_DEVICE && (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_GPU))
+  if (obj->type == HWLOC_OBJ_OS_DEVICE && (obj->subtype & HWLOC_OSDEV_SUBTYPE_GPU))
     /* obj is a 3.x GPU OS device */
 #else
   if (obj->type == HWLOC_OBJ_OS_DEVICE && obj->attr->osdev.type == HWLOC_OBJ_OSDEV_GPU)
     /* obj is a 2.x GPU OS device */
 #endif
 \endverbatim
+
+
+\section upgrade_to_api_3x_type_depth Parsing an object type string
+
+hwloc_type_sscanf() takes an additional optional subtype output parameter.
+If such details do not matter, one may just pass \c NULL:
+
+\verbatim
+#if HWLOC_API_VERSION >= 0x30000
+  err = hwloc_type_sscanf(string, &type, NULL, NULL, 0);
+#else
+  err = hwloc_type_sscanf(string, &type, NULL, 0);
+#endif
+\endverbatim
+
+For objects such as OS devices whose type names may vary with their subtype,
+e.g. "GPU" instead of "OSDev", one may rather pass a subtype and union of attributes
+to get all details:
+
+\verbatim
+  hwloc_obj_type_t type;
+  union hwloc_obj_attr_u attr;
+#if HWLOC_API_VERSION >= 0x30000
+  hwloc_obj_subtype_t;
+  err = hwloc_type_sscanf(string, &type, &subtype, &attr, sizeof(attr));
+  /* use subtype to distinguish OS devices */
+#else
+  err = hwloc_type_sscanf(string, &type, &attr, sizeof(attr));
+  /* use attr.osdev.type to distinguish OS devices */
+#endif
+\endverbatim
+
 
 \section upgrade_to_api_3x_type_depth Finding the level depth from a type and some attributes
 
@@ -5009,7 +5038,7 @@ int my_hwloc_type_sscanf_as_depth(const char *string, hwloc_obj_type_t *typep,
   union hwloc_obj_attr_u attr;
   int depth, err;
 
-  err = hwloc_type_sscanf(string, &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf(string, &type, NULL, &attr, sizeof(attr));
   if (err < 0)
     return err;
   if (typep)

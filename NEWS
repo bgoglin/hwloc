@@ -35,17 +35,18 @@ for more details.
 * Objects and data structures
   + The object subtype field is now an uint64_t bitmask.
     - The old subtype string is renamed into subtype_string.
+    - The former OS device "type" attribute is now a bitmask stored
+      in the new subtype.
+      . "Block" OS devices are now "Storage" (for actual Block devices)
+        and/or "Memory" (for Linux DAX and CXL devices, etc).
+      . Some "CoProcessors" are also "GPUs" (e.g. CUDA devices),
+        and some GPUs are also CoProcessors (e.g. RSMI).
+      . "OpenFabrics" devices are now also "Network".
+      . BXI interfaces are now "Network" instead of "OpenFabrics".
+      . See "OS devices" in the documentation for details.
   + PCI domains are now always 32bits.
   + The "programming interface" of PCI devices is now exposed
     in PCI object attributes.
-  + The OS device "type" attribute is now a bitmask named "types".
-    - "Block" OS devices are now "Storage" (for actual Block devices)
-      and/or "Memory" (for Linux DAX and CXL devices, etc).
-    - Some "CoProcessors" are also "GPUs" (e.g. CUDA devices),
-      and some GPUs are also CoProcessors (e.g. RSMI).
-    - "OpenFabrics" devices are now also "Network".
-    - BXI interfaces are now "Network" instead of "OpenFabrics".
-    - See "OS devices" in the documentation for details.
   + The "Backend" info attribute of OS devices is now in the topology
     root object together with other backends.
   + The array and count of info attributes are now embedded in the new

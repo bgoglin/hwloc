@@ -100,7 +100,7 @@ int main(void)
       assert(!err);
       assert(atoi(osdev->name+2) == (int) k);
 
-      assert(osdev->attr->osdev.types == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_GPU));
+      assert(osdev->subtype == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_GPU));
 
       assert(has_levelzero_backend);
 
@@ -189,7 +189,7 @@ int main(void)
        * ZE and ZES device orders may be different inside a single driver.
        */
 
-      assert(osdev->attr->osdev.types == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_GPU));
+      assert(osdev->subtype == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_GPU));
 
       assert(has_levelzero_backend);
 

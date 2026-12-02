@@ -639,6 +639,7 @@ hwloc_calc_process_location_info_cb(struct hwloc_calc_location_context_s *lconte
       level.type = HWLOC_OBJ_TYPE_NONE;
       level.depth = show_descendants_depth;
       level.only_hbm = -1;
+      level.subtype = 0;
       level.subtype_string[0] = '\0';
       level.memory_tier = -1;
       level.pci_vendor = level.pci_device = -1;
@@ -1019,7 +1020,7 @@ main (int argc, char *argv[])
 	  allcaches = 1;
 	else if (!strcmp(argv[1], "icache"))
 	  allicaches = 1;
-        else if (hwloc_type_sscanf(argv[1], &type, NULL, 0) < 0) {
+        else if (hwloc_type_sscanf(argv[1], &type, NULL, NULL, 0) < 0) {
           fprintf(stderr, "Unsupported type `%s' passed to --filter.\n", argv[1]);
 	  usage (callname, stderr);
 	  exit(EXIT_FAILURE);
@@ -1142,7 +1143,7 @@ main (int argc, char *argv[])
     else
       show_ancestor_kind = parse_kind(show_ancestor_type);
     if (show_ancestor_kind == KIND_NONE) {
-      err = hwloc_type_sscanf(show_ancestor_type, &type, &attr, sizeof(attr));
+      err = hwloc_type_sscanf(show_ancestor_type, &type, NULL, &attr, sizeof(attr));
       if (err < 0) {
         fprintf(stderr, "unrecognized --ancestor type %s\n", show_ancestor_type);
         usage(callname, stderr);
@@ -1167,7 +1168,7 @@ main (int argc, char *argv[])
     else
       show_descendants_kind = parse_kind(show_descendants_type);
     if (show_descendants_kind == KIND_NONE) {
-      err = hwloc_type_sscanf(show_descendants_type, &type, &attr, sizeof(attr));
+      err = hwloc_type_sscanf(show_descendants_type, &type, NULL, &attr, sizeof(attr));
       if (err < 0) {
         fprintf(stderr, "unrecognized --descendants type %s\n", show_descendants_type);
         usage(callname, stderr);

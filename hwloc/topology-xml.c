@@ -388,14 +388,8 @@ hwloc__xml_import_object_attr(struct hwloc_topology *topology,
   else if (!strcmp(name, "osdev_type")) {
     switch (obj->type) {
     case HWLOC_OBJ_OS_DEVICE: {
-      unsigned long osdev_type;
-      if (sscanf(value, "%lu", &osdev_type) != 1) {
-	if (state->global->show_errors)
-	  fprintf(stderr, "%s: ignoring invalid osdev_type format string %s\n",
-		  state->global->msgprefix, value);
-      } else {
-	obj->attr->osdev.types = osdev_type; /* v2 types will be updated later in hwloc__xml_import_object() */
-      }
+      unsigned long long osdev_type = strtoull(value, NULL, 0);
+      obj->subtype = osdev_type; /* v2 types will be updated later in hwloc__xml_import_object() */
       break;
     }
     default:
@@ -743,7 +737,7 @@ hwloc__xml_import_object(hwloc_topology_t topology,
     if (state->global->next_attr(state, &attrname, &attrvalue) < 0)
       break;
     if (!strcmp(attrname, "type")) {
-      if (hwloc_type_sscanf(attrvalue, &obj->type, NULL, 0) < 0) {
+      if (hwloc_type_sscanf(attrvalue, &obj->type, NULL, NULL, 0) < 0) {
 	if (!strcasecmp(attrvalue, "Tile")) {
 	  /* deal with possible future type */
 	  obj->type = HWLOC_OBJ_GROUP;
@@ -982,58 +976,58 @@ hwloc__xml_import_object(hwloc_topology_t topology,
   }
 
   if (data->version_major < 3 && obj->type == HWLOC_OBJ_OS_DEVICE) {
-    unsigned long oldtype = obj->attr->osdev.types;
+    unsigned long oldtype = obj->subtype;
     switch (oldtype) {
     case 0: /* v2 Block */
       if ((obj->name && !strncmp(obj->name, "dax", 3))) {
         /* DAX is MEMORY, and STORAGE if NVM */
-        obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_MEMORY;
+        obj->subtype = HWLOC_OSDEV_SUBTYPE_MEMORY;
         if (obj->subtype_string && !strcmp(obj->subtype_string, "NVM"))
-          obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_STORAGE;
+          obj->subtype |= HWLOC_OSDEV_SUBTYPE_STORAGE;
       } else if (obj->subtype_string && !strcmp(obj->subtype_string, "CXLMem")) {
         /* CXL is MEMORY, and STORAGE if there's some PMEM */
         const char *info = hwloc_obj_get_info_by_name(obj, "CXLPMEMSize");
-        obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_MEMORY;
+        obj->subtype = HWLOC_OSDEV_SUBTYPE_MEMORY;
         if (info)
-          obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_STORAGE;
+          obj->subtype |= HWLOC_OSDEV_SUBTYPE_STORAGE;
       } else {
         /* anything else is STORAGE */
-        obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_STORAGE;
+        obj->subtype = HWLOC_OSDEV_SUBTYPE_STORAGE;
       }
       break;
     case 1: /* v2 GPU */
-      obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_GPU;
+      obj->subtype = HWLOC_OSDEV_SUBTYPE_GPU;
       if (obj->name && (!strncmp(obj->name, "rsmi", 4) || !strncmp(obj->name, "nvml", 4) /* no RSMI/NVML subtype for v2.5 */))
-        obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_COPROC;
+        obj->subtype |= HWLOC_OSDEV_SUBTYPE_COPROC;
       break;
     case 2: /* v2 Net */
-      obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_NETWORK;
+      obj->subtype = HWLOC_OSDEV_SUBTYPE_NETWORK;
       break;
     case 3: /* v2 OFED */
       /* everything is NET and OFED, except BXI which became NET only */
-      obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_NETWORK;
+      obj->subtype = HWLOC_OSDEV_SUBTYPE_NETWORK;
       if (!obj->subtype_string || strcmp(obj->subtype_string, "BXI"))
-        obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_OPENFABRICS;
+        obj->subtype |= HWLOC_OSDEV_SUBTYPE_OPENFABRICS;
       break;
     case 4: /* v2 DMA */
-      obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_DMA;
+      obj->subtype = HWLOC_OSDEV_SUBTYPE_DMA;
       break;
     case 5: /* v2 COPROC */
-      obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_COPROC;
+      obj->subtype = HWLOC_OSDEV_SUBTYPE_COPROC;
       if (obj->subtype_string) {
         /* CUDA and L0 are also GPU, and OpenCL GPU obviously */
         if (!strcmp(obj->subtype_string, "CUDA") || !strcmp(obj->subtype_string, "LevelZero"))
-          obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_GPU;
+          obj->subtype |= HWLOC_OSDEV_SUBTYPE_GPU;
         else if (!strcmp(obj->subtype_string, "OpenCL")) {
           const char *info = hwloc_obj_get_info_by_name(obj, "OpenCLDeviceType");
           if (info && !strcmp(info, "GPU"))
-            obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_GPU;
+            obj->subtype |= HWLOC_OSDEV_SUBTYPE_GPU;
         }
       }
       break;
     default:
       /* unrecognized, no type */
-      obj->attr->osdev.types = 0;
+      obj->subtype = 0;
       break;
     }
     /* TODO update the new subtype */
@@ -1273,7 +1267,7 @@ hwloc__xml_import_distances(hwloc_topology_t topology,
     if (!strcmp(attrname, "nbobjs"))
       nbobjs = strtoul(attrvalue, NULL, 10);
     else if (!strcmp(attrname, "type")) {
-      if (hwloc_type_sscanf(attrvalue, &unique_type, NULL, 0) < 0) {
+      if (hwloc_type_sscanf(attrvalue, &unique_type, NULL, NULL, 0) < 0) {
 	if (state->global->show_errors)
 	  fprintf(stderr, "%s: unrecognized %s type %s\n",
 		  state->global->msgprefix, _TAG_NAME, attrvalue);
@@ -1398,7 +1392,7 @@ hwloc__xml_import_distances(hwloc_topology_t topology,
           if (!*tmp)
             /* reached the end of this indexes attribute */
             break;
-	  if (hwloc_type_sscanf(tmp, &t, NULL, 0) < 0) {
+	  if (hwloc_type_sscanf(tmp, &t, NULL, NULL, 0) < 0) {
 	    if (state->global->show_errors)
 	      fprintf(stderr, "%s: %s with unrecognized heterogeneous type %s\n",
 		      state->global->msgprefix, _TAG_NAME, tmp);
@@ -1575,7 +1569,7 @@ hwloc__xml_import_memattr_value(hwloc_topology_t topology,
               state->global->msgprefix);
     return -1;
   }
-  if (hwloc_type_sscanf(target_obj_type_s, &target_obj_type, NULL, 0) < 0) {
+  if (hwloc_type_sscanf(target_obj_type_s, &target_obj_type, NULL, NULL, 0) < 0) {
     if (state->global->show_errors)
       fprintf(stderr, "%s: failed to identify memattr_value target object type %s\n",
               state->global->msgprefix, target_obj_type_s);
@@ -1615,7 +1609,7 @@ hwloc__xml_import_memattr_value(hwloc_topology_t topology,
     } else {
       loc.type = HWLOC_LOCATION_TYPE_OBJECT;
       loc.location.object.gp_index = strtoull(initiator_obj_gp_index_s, NULL, 10);
-      if (hwloc_type_sscanf(initiator_obj_type_s, &loc.location.object.type, NULL, 0) < 0) {
+      if (hwloc_type_sscanf(initiator_obj_type_s, &loc.location.object.type, NULL, NULL, 0) < 0) {
         if (state->global->show_errors)
           fprintf(stderr, "%s: failed to identify memattr_value initiator object type %s\n",
                   state->global->msgprefix, initiator_obj_type_s);
@@ -2678,28 +2672,25 @@ hwloc__xml_export_object_contents (hwloc__xml_export_state_t state, hwloc_topolo
     break;
   case HWLOC_OBJ_OS_DEVICE:
     if (v2export) {
-      if (obj->attr->osdev.types & (HWLOC_OSDEV_SUBTYPE_STORAGE|HWLOC_OSDEV_SUBTYPE_MEMORY)) {
+      if (obj->subtype & (HWLOC_OSDEV_SUBTYPE_STORAGE|HWLOC_OSDEV_SUBTYPE_MEMORY)) {
         state->new_prop(state, "osdev_type", "0"); /* v2 Block */
-      } else if (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_OPENFABRICS) {
+      } else if (obj->subtype & HWLOC_OSDEV_SUBTYPE_OPENFABRICS) {
         state->new_prop(state, "osdev_type", "3"); /* v2 OFED */
-      } else if (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_NETWORK) {
+      } else if (obj->subtype & HWLOC_OSDEV_SUBTYPE_NETWORK) {
         if (obj->subtype_string && !strcmp(obj->subtype_string, "BXI"))
           state->new_prop(state, "osdev_type", "3"); /* v2 OFED */
         else
           state->new_prop(state, "osdev_type", "2"); /* v2 Net */
-      } else if (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_DMA) {
+      } else if (obj->subtype & HWLOC_OSDEV_SUBTYPE_DMA) {
         state->new_prop(state, "osdev_type", "4"); /* v2 DMA */
-      } else if (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_COPROC) {
+      } else if (obj->subtype & HWLOC_OSDEV_SUBTYPE_COPROC) {
         if (obj->name && (!strncmp(obj->name, "nvml", 4) || !strncmp(obj->name, "rsmi", 4)))
           state->new_prop(state, "osdev_type", "1"); /* v2 GPU */
         else
           state->new_prop(state, "osdev_type", "5"); /* v2 CoProc */
-      } else if (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_GPU) {
+      } else if (obj->subtype & HWLOC_OSDEV_SUBTYPE_GPU) {
         state->new_prop(state, "osdev_type", "1"); /* v2 GPU */
       }
-    } else {
-      sprintf(tmp, "%lu", obj->attr->osdev.types);
-      state->new_prop(state, "osdev_type", tmp);
     }
     break;
   default:

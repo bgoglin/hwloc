@@ -13,11 +13,12 @@
 static void _check(hwloc_topology_t topology, hwloc_obj_t obj, const char *buffer, int checkattrs, int shortnames)
 {
   hwloc_obj_type_t type;
+  hwloc_obj_subtype_t subtype;
   union hwloc_obj_attr_u attr;
   int depth;
   int err;
 
-  err = hwloc_type_sscanf(buffer, &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf(buffer, &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(obj->type == type);
 
@@ -34,12 +35,12 @@ static void _check(hwloc_topology_t topology, hwloc_obj_t obj, const char *buffe
     } else if (type == HWLOC_OBJ_OS_DEVICE) {
       if (shortnames) {
         /* shortname single type must be non-0 and included in actual types, or both are 0 */
-        if (obj->attr->osdev.types)
-          assert(attr.osdev.types && (attr.osdev.types & obj->attr->osdev.types) == attr.osdev.types);
+        if (obj->subtype)
+          assert(subtype && (subtype & obj->subtype) == subtype);
         else
-          assert(!attr.osdev.types);
+          assert(!subtype);
       } else {
-        assert(attr.osdev.types == obj->attr->osdev.types);
+        assert(subtype == obj->subtype);
       }
     }
   }
@@ -110,6 +111,7 @@ static void check_topo(void)
 int main(void)
 {
   hwloc_obj_type_t type;
+  hwloc_obj_subtype_t subtype;
   union hwloc_obj_attr_u attr;
   struct hwloc_obj sobj;
   char tmp[64];
@@ -117,154 +119,155 @@ int main(void)
 
   printf("testing basic strings ...\n");
 
-  err = hwloc_type_sscanf("osdev", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("osdev", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
-  err = hwloc_type_sscanf("osdev0", &type, &attr, sizeof(attr));
+  assert(subtype == 0);
+  err = hwloc_type_sscanf("osdev0", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
-  err = hwloc_type_sscanf("osdev:", &type, &attr, sizeof(attr));
+  assert(subtype == 0);
+  err = hwloc_type_sscanf("osdev:", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
-  err = hwloc_type_sscanf("osde_", &type, &attr, sizeof(attr));
+  assert(subtype == 0);
+  err = hwloc_type_sscanf("osde_", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
-  err = hwloc_type_sscanf("osD[", &type, &attr, sizeof(attr));
+  assert(subtype == 0);
+  err = hwloc_type_sscanf("osD[", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
-  err = hwloc_type_sscanf("os(", &type, &attr, sizeof(attr));
+  assert(subtype == 0);
+  err = hwloc_type_sscanf("os(", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
-  err = hwloc_type_sscanf("os[foo]", &type, &attr, sizeof(attr));
+  assert(subtype == 0);
+  err = hwloc_type_sscanf("os[foo]", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
-  err = hwloc_type_sscanf("osdev[]", &type, &attr, sizeof(attr));
+  assert(subtype == 0);
+  err = hwloc_type_sscanf("osdev[]", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
-  err = hwloc_type_sscanf("os[gpu]", &type, &attr, sizeof(attr));
+  assert(subtype == 0);
+  err = hwloc_type_sscanf("os[gpu]", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == HWLOC_OSDEV_SUBTYPE_GPU);
-  err = hwloc_type_sscanf("osdev[dma]", &type, &attr, sizeof(attr));
+  assert(subtype == HWLOC_OSDEV_SUBTYPE_GPU);
+  err = hwloc_type_sscanf("osdev[dma]", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == HWLOC_OSDEV_SUBTYPE_DMA);
-  err = hwloc_type_sscanf("osdev[co-processor,net,gpu,foo]", &type, &attr, sizeof(attr));
+  assert(subtype == HWLOC_OSDEV_SUBTYPE_DMA);
+  err = hwloc_type_sscanf("osdev[co-processor,net,gpu,foo]", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_NETWORK|HWLOC_OSDEV_SUBTYPE_GPU));
-  err = hwloc_type_sscanf("os-", &type, &attr, sizeof(attr));
+  assert(subtype == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_NETWORK|HWLOC_OSDEV_SUBTYPE_GPU));
+  err = hwloc_type_sscanf("os-", &type, &subtype, &attr, sizeof(attr));
   assert(err == -1);
-  err = hwloc_type_sscanf("o1", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("o1", &type, &subtype, &attr, sizeof(attr));
   printf("err %d %s for type %s\n", errno, strerror(errno), hwloc_obj_type_string(type));
   assert(err == -1);
 
   /* test snprintf followed by sscanf on osdevs */
   sobj.attr = &attr;
   sobj.type = HWLOC_OBJ_OS_DEVICE;
-  attr.osdev.types = 0;
+  sobj.subtype = 0;
+  subtype = 0;
   err = hwloc_obj_type_snprintf(tmp, sizeof(tmp), &sobj, HWLOC_OBJ_SNPRINTF_FLAG_SHORT_NAMES, NULL);
   assert(!strcmp(tmp, "OS"));
-  err = hwloc_type_sscanf(tmp, &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf(tmp, &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
+  assert(subtype == 0);
   err = hwloc_obj_type_snprintf(tmp, sizeof(tmp), &sobj, 0, NULL);
   assert(!strcmp(tmp, "OS"));
-  err = hwloc_type_sscanf(tmp, &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf(tmp, &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
+  assert(subtype == 0);
   err = hwloc_obj_type_snprintf(tmp, sizeof(tmp), &sobj, HWLOC_OBJ_SNPRINTF_FLAG_LONG_NAMES, NULL);
   assert(!strcmp(tmp, "OSDev"));
-  err = hwloc_type_sscanf(tmp, &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf(tmp, &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
-  attr.osdev.types = HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_NETWORK|HWLOC_OSDEV_SUBTYPE_GPU;
+  assert(subtype == 0);
+  sobj.subtype = HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_NETWORK|HWLOC_OSDEV_SUBTYPE_GPU;
   err = hwloc_obj_type_snprintf(tmp, sizeof(tmp), &sobj, HWLOC_OBJ_SNPRINTF_FLAG_SHORT_NAMES, NULL);
   assert(!strcmp(tmp, "Net"));
-  err = hwloc_type_sscanf(tmp, &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf(tmp, &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == HWLOC_OSDEV_SUBTYPE_NETWORK);
-  attr.osdev.types = HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_NETWORK|HWLOC_OSDEV_SUBTYPE_GPU;
+  assert(subtype == HWLOC_OSDEV_SUBTYPE_NETWORK);
+  sobj.subtype = HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_NETWORK|HWLOC_OSDEV_SUBTYPE_GPU;
   err = hwloc_obj_type_snprintf(tmp, sizeof(tmp), &sobj, 0, NULL);
   assert(!strcmp(tmp, "OS[Net,CoProc,GPU]"));
-  err = hwloc_type_sscanf(tmp, &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf(tmp, &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_NETWORK|HWLOC_OSDEV_SUBTYPE_GPU));
+  assert(subtype == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_NETWORK|HWLOC_OSDEV_SUBTYPE_GPU));
   err = hwloc_obj_type_snprintf(tmp, sizeof(tmp), &sobj, HWLOC_OBJ_SNPRINTF_FLAG_LONG_NAMES, NULL);
   assert(!strcmp(tmp, "OSDev[Network,Co-Processor,GPU]"));
-  err = hwloc_type_sscanf(tmp, &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf(tmp, &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_NETWORK|HWLOC_OSDEV_SUBTYPE_GPU));
+  assert(subtype == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_NETWORK|HWLOC_OSDEV_SUBTYPE_GPU));
   err = hwloc_obj_type_snprintf(tmp, 20 /* truncate */, &sobj, HWLOC_OBJ_SNPRINTF_FLAG_LONG_NAMES, NULL);
   assert(!strcmp(tmp, "OSDev[Network,Co-Pr"));
   /* don't try to parse the truncated output */
   /* unknown osdev type bits, e.g. from a XML topology generated by a newer hwloc,
    * must be ignored instead of looping forever */
-  attr.osdev.types = 1UL<<30;
+  sobj.subtype = 1UL<<30;
   err = hwloc_obj_type_snprintf(tmp, sizeof(tmp), &sobj, 0, NULL);
   assert(err > 0);
   assert(!strcmp(tmp, "OS"));
-  attr.osdev.types = HWLOC_OBJ_OSDEV_GPU | (1UL<<30);
+  sobj.subtype = HWLOC_OSDEV_SUBTYPE_GPU | (1UL<<30);
   err = hwloc_obj_type_snprintf(tmp, sizeof(tmp), &sobj, 0, NULL);
   assert(err > 0);
   assert(!strcmp(tmp, "OS[GPU]"));
 
-  err = hwloc_type_sscanf("l3IcaChe", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("l3IcaChe", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_L3ICACHE);
   assert(attr.cache.type == HWLOC_OBJ_CACHE_INSTRUCTION);
-  err = hwloc_type_sscanf("l2dcA", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("l2dcA", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_L2CACHE);
   assert(attr.cache.type == HWLOC_OBJ_CACHE_DATA);
-  err = hwloc_type_sscanf("l1U", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("l1U", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_L1CACHE);
   assert(attr.cache.type == HWLOC_OBJ_CACHE_UNIFIED);
-  err = hwloc_type_sscanf("l3cacHe:", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("l3cacHe:", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_L3CACHE);
   assert(attr.cache.type == HWLOC_OBJ_CACHE_UNIFIED);
-  err = hwloc_type_sscanf("l1", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("l1", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_L1CACHE);
   assert(attr.cache.type == HWLOC_OBJ_CACHE_UNIFIED);
-  err = hwloc_type_sscanf("l1cc", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("l1cc", &type, &subtype, &attr, sizeof(attr));
   assert(err == -1);
 
-  err = hwloc_type_sscanf("group2", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("group2", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_GROUP);
   assert(attr.group.depth == 2);
-  err = hwloc_type_sscanf("GR3:", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("GR3:", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_GROUP);
   assert(attr.group.depth == 3);
-  err = hwloc_type_sscanf("GRa", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("GRa", &type, &subtype, &attr, sizeof(attr));
   assert(err == -1);
 
   /* only letters may match case-insensitively, the end of the type name must not match 0xe0 */
-  err = hwloc_type_sscanf("PU\xe0\xe0", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("PU\xe0\xe0", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_PU);
-  err = hwloc_type_sscanf("osdev[co\rprocessor]", &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf("osdev[co\rprocessor]", &type, &subtype, &attr, sizeof(attr));
   assert(!err);
   assert(type == HWLOC_OBJ_OS_DEVICE);
-  assert(attr.osdev.types == 0);
+  assert(subtype == 0);
 
   printf("testing the local topology ...\n");
   check_topo();

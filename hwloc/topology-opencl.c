@@ -127,16 +127,16 @@ hwloc_opencl_discover(struct hwloc_backend *backend, struct hwloc_disc_status *d
       /* in theory, we should handle cases such GPU|Accelerator|CPU for strange platforms/devices */
       if (type & CL_DEVICE_TYPE_GPU) {
 	hwloc_obj_add_info(osdev, "OpenCLDeviceType", "GPU");
-        osdev->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_COPROC | HWLOC_OSDEV_SUBTYPE_GPU;
+        osdev->subtype = HWLOC_OSDEV_SUBTYPE_COPROC | HWLOC_OSDEV_SUBTYPE_GPU;
       } else if (type & CL_DEVICE_TYPE_ACCELERATOR) {
 	hwloc_obj_add_info(osdev, "OpenCLDeviceType", "Accelerator");
-        osdev->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_COPROC;
+        osdev->subtype = HWLOC_OSDEV_SUBTYPE_COPROC;
       } else if (type & HWLOC_CL_DEVICE_TYPE_CUSTOM) {
 	hwloc_obj_add_info(osdev, "OpenCLDeviceType", "Custom"); /* Custom cannot be combined with any other type */
-        osdev->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_COPROC;
+        osdev->subtype = HWLOC_OSDEV_SUBTYPE_COPROC;
       } else {
 	hwloc_obj_add_info(osdev, "OpenCLDeviceType", "Unknown");
-        osdev->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_COPROC;
+        osdev->subtype = HWLOC_OSDEV_SUBTYPE_COPROC;
       }
 
       buffer[0] = '\0';

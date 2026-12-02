@@ -205,7 +205,7 @@ hwloc_synthetic_process_indexes(struct hwloc_synthetic_backend_data_s *data,
       tmp = attr;
       cur_loop = 0;
       while (tmp) {
-	err = hwloc_type_sscanf(tmp, &type, &attrs, sizeof(attrs));
+	err = hwloc_type_sscanf(tmp, &type, NULL, &attrs, sizeof(attrs));
 	if (err < 0) {
 	  if (show_errors)
 	    fprintf(stderr, "hwloc/synthetic: Failed to read index interleaving loop type '%s'\n", tmp);
@@ -534,7 +534,7 @@ hwloc_backend_synthetic_init(struct hwloc_synthetic_backend_data_s *data,
 
       pos++;
 
-      if (hwloc_type_sscanf(pos, &type, &attrs, sizeof(attrs)) < 0) {
+      if (hwloc_type_sscanf(pos, &type, NULL, &attrs, sizeof(attrs)) < 0) {
 	if (show_errors)
 	  fprintf(stderr, "hwloc/synthetic: Description with unknown attached object type at '%s'\n", pos);
 	errno = EINVAL;
@@ -589,7 +589,7 @@ hwloc_backend_synthetic_init(struct hwloc_synthetic_backend_data_s *data,
     data->level[count].attached = NULL;
 
     if (*pos < '0' || *pos > '9') {
-      if (hwloc_type_sscanf(pos, &type, &attrs, sizeof(attrs)) < 0) {
+      if (hwloc_type_sscanf(pos, &type, NULL, &attrs, sizeof(attrs)) < 0) {
 	if (!strncmp(pos, "Tile", 4) || !strncmp(pos, "Module", 6)) {
 	  /* possible future types */
 	  type = HWLOC_OBJ_GROUP;

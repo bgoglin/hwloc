@@ -15,10 +15,6 @@
 #include <stdlib.h>
 #include <errno.h>
 
-#if HWLOC_API_VERSION >= 0x20000
-#define HWLOC2
-#endif
-
 static void usage(FILE *output, const char *callname)
 {
   fprintf(output, "%s <input.xml> <output.xml> <type> <old index> <new index>\n", callname);
@@ -44,7 +40,7 @@ static void switch_pu_index(hwloc_obj_t obj, unsigned old_index, unsigned new_in
   }
 
   switch_set_index(obj->cpuset, old_index, new_index);
-#ifndef HWLOC2
+#if HWLOC_API_VERSION < 0x20000
   switch_set_index(obj->online_cpuset, old_index, new_index);
 #endif
   switch_set_index(obj->complete_cpuset, old_index, new_index);
@@ -90,7 +86,9 @@ int main(int argc, char *argv[])
     exit(EXIT_FAILURE);
   }
 
-#ifdef HWLOC2
+#if HWLOC_API_VERSION >= 0x30000
+  err = hwloc_type_sscanf(argv[3], &type, NULL, NULL, 0);
+#elif HWLOC_API_VERSION >= 0x20000
   err = hwloc_type_sscanf(argv[3], &type, NULL, 0);
 #else
   err = hwloc_obj_type_sscanf(argv[3], &type, NULL, NULL, 0);
@@ -127,7 +125,7 @@ int main(int argc, char *argv[])
     exit(EXIT_FAILURE);
   }
 
-#ifdef HWLOC2
+#if HWLOC_API_VERSION >= 0x20000
   err = hwloc_topology_set_flags(topology,
 				 HWLOC_TOPOLOGY_FLAG_INCLUDE_DISALLOWED);
   err = hwloc_topology_set_all_types_filter(topology, HWLOC_TYPE_FILTER_KEEP_ALL);

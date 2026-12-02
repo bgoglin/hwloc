@@ -72,7 +72,7 @@ int main(void)
       err = hwloc_gl_get_display_by_osdev(topology, osdev, &port, &device);
       if (!err) {
         assert(has_gl_backend);
-	assert(osdev->attr->osdev.types == HWLOC_OSDEV_SUBTYPE_GPU);
+	assert(osdev->subtype == HWLOC_OSDEV_SUBTYPE_GPU);
 
 	if (!firstgpu)
 	  firstgpu = osdev;

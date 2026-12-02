@@ -63,7 +63,7 @@ int main(void)
 
     assert(has_cuda_backend);
 
-    assert(osdev->attr->osdev.types == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_GPU));
+    assert(osdev->subtype == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_GPU));
 
     value = osdev->subtype_string;
     assert(value);

@@ -57,7 +57,7 @@ int main(void)
   obj = NULL;
   while ((obj = hwloc_get_next_osdev(topology, obj)) != NULL) {
     assert(obj->type == HWLOC_OBJ_OS_DEVICE);
-    printf(" Found OS device %s subtype 0x%llx\n", obj->name, (unsigned long long) obj->attr->osdev.types);
+    printf(" Found OS device %s subtype 0x%llx\n", obj->name, (unsigned long long) obj->subtype);
   }
 
   assert(HWLOC_TYPE_DEPTH_BRIDGE == hwloc_get_type_depth(topology, HWLOC_OBJ_BRIDGE));

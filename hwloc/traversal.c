@@ -380,14 +380,14 @@ hwloc__osdev_subtypes_sscanf(const char *string, hwloc_obj_subtype_t *ostype)
 }
 
 int
-hwloc_type_sscanf(const char *string, hwloc_obj_type_t *typep,
+hwloc_type_sscanf(const char *string, hwloc_obj_type_t *typep, hwloc_obj_subtype_t *subtypep,
 		  union hwloc_obj_attr_u *attrp, size_t attrsize)
 {
   hwloc_obj_type_t type = (hwloc_obj_type_t) -1;
   unsigned depthattr = (unsigned) -1;
   hwloc_obj_cache_type_t cachetypeattr = (hwloc_obj_cache_type_t) -1; /* unspecified */
   hwloc_obj_bridge_type_t ubtype = (hwloc_obj_bridge_type_t) -1;
-  hwloc_obj_subtype_t ostype = 0; /* none */
+  hwloc_obj_subtype_t subtype = 0; /* none */
   char *end;
 
   /* Never match the ending \0 since we want to match things like core:2 too.
@@ -399,15 +399,15 @@ hwloc_type_sscanf(const char *string, hwloc_obj_type_t *typep,
   if (!hwloc_strncasecmp(string, "osdev[", 6)) {
     /* proper "OSDev[type]" */
     type = HWLOC_OBJ_OS_DEVICE;
-    hwloc__osdev_subtypes_sscanf(string+6, &ostype);
+    hwloc__osdev_subtypes_sscanf(string+6, &subtype);
   } else if (!hwloc_strncasecmp(string, "os[", 3)) {
     /* shorter "OS[type]" */
     type = HWLOC_OBJ_OS_DEVICE;
-    hwloc__osdev_subtypes_sscanf(string+3, &ostype);
+    hwloc__osdev_subtypes_sscanf(string+3, &subtype);
   } else if (hwloc__type_match(string, "osdev", 2)) {
     /* basic "OSDev" without type */
     type = HWLOC_OBJ_OS_DEVICE;
-  } else if (hwloc__osdev_subtype_sscanf(string, &ostype)) {
+  } else if (hwloc__osdev_subtype_sscanf(string, &subtype)) {
     /* ugly osdev type without "osdev" prefix, parsed here to avoid conflicts coproc/core/etc below */
     type = HWLOC_OBJ_OS_DEVICE;
 
@@ -486,6 +486,8 @@ hwloc_type_sscanf(const char *string, hwloc_obj_type_t *typep,
     return -1;
 
   *typep = type;
+  if (subtypep)
+    *subtypep = subtype;
   if (attrp) {
     if (hwloc__obj_type_is_cache(type) && attrsize >= sizeof(attrp->cache)) {
       attrp->cache.depth = depthattr;
@@ -497,8 +499,6 @@ hwloc_type_sscanf(const char *string, hwloc_obj_type_t *typep,
       attrp->bridge.downstream_type = HWLOC_OBJ_BRIDGE_PCI;
       /* if downstream_type can ever be non-PCI, we'll have to make strings more precise,
        * or relax the hwloc_type_sscanf test */
-    } else if (type == HWLOC_OBJ_OS_DEVICE && attrsize >= sizeof(attrp->osdev)) {
-      attrp->osdev.types = ostype;
     }
   }
   return 0;
@@ -540,7 +540,7 @@ int hwloc_type_sscanf_as_depth(const char *string, hwloc_obj_type_t *typep,
   union hwloc_obj_attr_u attr;
   int depth, err;
 
-  err = hwloc_type_sscanf(string, &type, &attr, sizeof(attr));
+  err = hwloc_type_sscanf(string, &type, NULL, &attr, sizeof(attr));
   if (err < 0)
     return err;
   if (typep)
@@ -691,9 +691,9 @@ hwloc_obj_type_snprintf(char * __hwloc_restrict string, size_t size,
     return hwloc_snprintf(string, size, "PCI");
   case HWLOC_OBJ_OS_DEVICE:
     if (shortnames)
-      return hwloc__osdev_type_snprintf_short(string, size, obj->attr->osdev.types, longnames);
+      return hwloc__osdev_type_snprintf_short(string, size, obj->subtype, longnames);
     else
-      return hwloc__osdev_type_snprintf_normal(string, size, obj->attr->osdev.types, longnames);
+      return hwloc__osdev_type_snprintf_normal(string, size, obj->subtype, longnames);
   default:
     if (size > 0)
       *string = '\0';

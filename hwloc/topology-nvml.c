@@ -239,7 +239,7 @@ hwloc_nvml_discover(struct hwloc_backend *backend, struct hwloc_disc_status *dst
     osdev->name = strdup(buffer);
     osdev->subtype_string = strdup("NVML");
     osdev->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
-    osdev->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_COPROC | HWLOC_OSDEV_SUBTYPE_GPU;
+    osdev->subtype = HWLOC_OSDEV_SUBTYPE_COPROC | HWLOC_OSDEV_SUBTYPE_GPU;
 
     hwloc_obj_add_info(osdev, "GPUVendor", "NVIDIA Corporation");
 

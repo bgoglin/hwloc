@@ -567,7 +567,7 @@ hwloc_filter_check_keep_object(hwloc_topology_t topology, hwloc_obj_t obj)
     if (type == HWLOC_OBJ_PCI_DEVICE)
       return hwloc_filter_check_pcidev_subtype_important(obj->attr->pcidev.class_id);
     if (type == HWLOC_OBJ_OS_DEVICE)
-      return hwloc_filter_check_osdev_subtype_important(obj->attr->osdev.types);
+      return hwloc_filter_check_osdev_subtype_important(obj->subtype);
   }
   return 1;
 }

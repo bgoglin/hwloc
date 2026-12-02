@@ -796,11 +796,6 @@ union hwloc_obj_attr_u {
     hwloc_obj_bridge_type_t downstream_type; /**< \brief Downstream Bridge type. */
     unsigned depth;
   } bridge;
-
-  /** \brief OS Device specific Object Attributes */
-  struct hwloc_osdev_attr_s {
-    hwloc_obj_subtype_t types; /**< \brief OR'ed set of at least one ::hwloc_obj_subtype_e. */
-  } osdev;
 };
 
 /** @} */
@@ -1230,6 +1225,8 @@ enum hwloc_obj_snprintf_flag_e {
  * without a depth, or "L2Cache" without a cache type) are set to \c -1.
  * The OS-device-specific type attribute is rather set to \c 0.
  *
+ * \p subtypep is only filled if not \c NULL.
+ *
  * \p attrp is only filled if not \c NULL and if its size specified in \p attrsize
  * is large enough. It should be at least as large as union hwloc_obj_attr_u.
  *
@@ -1240,7 +1237,7 @@ enum hwloc_obj_snprintf_flag_e {
  * ::HWLOC_OBJ_SNPRINTF_FLAG_SHORT_NAMES was given.
  */
 HWLOC_DECLSPEC int hwloc_type_sscanf(const char *string,
-				     hwloc_obj_type_t *typep,
+				     hwloc_obj_type_t *typep, hwloc_obj_subtype_t *subtypep,
 				     union hwloc_obj_attr_u *attrp, size_t attrsize);
 
 /** @} */

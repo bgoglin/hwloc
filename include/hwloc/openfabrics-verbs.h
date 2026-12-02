@@ -112,7 +112,7 @@ hwloc_ibv_get_device_osdev_by_name(hwloc_topology_t topology,
 {
 	hwloc_obj_t osdev = NULL;
 	while ((osdev = hwloc_get_next_osdev(topology, osdev)) != NULL) {
-          if ((osdev->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_OPENFABRICS) /* assume future OFED devices will be at least OFED */
+          if ((osdev->subtype & HWLOC_OSDEV_SUBTYPE_OPENFABRICS) /* assume future OFED devices will be at least OFED */
 		    && osdev->name && !strcmp(ibname, osdev->name))
 			return osdev;
 	}

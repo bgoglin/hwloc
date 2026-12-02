@@ -72,7 +72,7 @@ static int check_rsmi(hwloc_topology_t topology)
 
     assert(has_rsmi_backend);
 
-    assert(osdev->attr->osdev.types == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_GPU));
+    assert(osdev->subtype == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_GPU));
 
     value = hwloc_obj_get_info_by_name(osdev, "GPUModel");
     printf("found OSDev model %s\n", value);
@@ -164,7 +164,7 @@ static int check_amdsmi(hwloc_topology_t topology)
 
       assert(has_rsmi_backend);
 
-      assert(osdev->attr->osdev.types == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_GPU));
+      assert(osdev->subtype == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_GPU));
 
       value = hwloc_obj_get_info_by_name(osdev, "GPUModel");
       printf("found OSDev model %s\n", value);

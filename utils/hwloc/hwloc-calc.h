@@ -38,6 +38,7 @@ struct hwloc_calc_location_context_s {
 struct hwloc_calc_level {
   int depth;
   hwloc_obj_type_t type;
+  hwloc_obj_subtype_t subtype;
   union hwloc_obj_attr_u attr;
   char subtype_string[32];
   int memory_tier;
@@ -121,7 +122,7 @@ hwloc_calc_check_object_filtered(hwloc_obj_t obj, struct hwloc_calc_level *level
       return 1;
 
   } else if (level->type == HWLOC_OBJ_OS_DEVICE) {
-    if (level->attr.osdev.types != 0 && !(obj->attr->osdev.types & level->attr.osdev.types))
+    if (level->subtype != 0 && !(obj->subtype & level->subtype))
       return 1;
   }
 
@@ -285,7 +286,7 @@ hwloc_calc_parse_level(struct hwloc_calc_location_context_s *lcontext,
     return -1;
   snprintf(typestring, typelen+1, "%s", _typestring);
 
-  err = hwloc_type_sscanf(typestring, &level->type, &level->attr, sizeof(level->attr));
+  err = hwloc_type_sscanf(typestring, &level->type, &level->subtype, &level->attr, sizeof(level->attr));
   if (!err) {
     char *bracket;
     /* parsed a correct type */
@@ -294,7 +295,7 @@ hwloc_calc_parse_level(struct hwloc_calc_location_context_s *lcontext,
         || level->depth == HWLOC_TYPE_DEPTH_MULTIPLE)
       return -1;
 
-    if (level->type != HWLOC_OBJ_OS_DEVICE || hwloc_strncasecmp(typestring, "os", 2) || !level->attr.osdev.types) {
+    if (level->type != HWLOC_OBJ_OS_DEVICE || hwloc_strncasecmp(typestring, "os", 2) || !level->subtype) {
       /* don't use filters for OSdev if it was already parsed as "OS*[osdev.types]" */
       bracket = strchr(typestring, '[');
       if (bracket) {

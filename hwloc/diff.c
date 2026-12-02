@@ -210,10 +210,6 @@ hwloc_diff_trees(hwloc_topology_t topo1, hwloc_obj_t obj1,
 		if (memcmp(obj1->attr, obj2->attr, sizeof(obj1->attr->bridge)))
 			goto out_too_complex;
 		break;
-	case HWLOC_OBJ_OS_DEVICE:
-		if (memcmp(obj1->attr, obj2->attr, sizeof(obj1->attr->osdev)))
-			goto out_too_complex;
-		break;
 	}
 
 	/* infos */

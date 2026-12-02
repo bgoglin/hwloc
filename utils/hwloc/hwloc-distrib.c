@@ -134,7 +134,7 @@ int main(int argc, char *argv[])
 	  usage(callname, stderr);
 	  exit(EXIT_FAILURE);
 	}
-	if (hwloc_type_sscanf(argv[1], &type, NULL, 0) < 0)
+	if (hwloc_type_sscanf(argv[1], &type, NULL, NULL, 0) < 0)
 	  fprintf(stderr, "Unsupported type `%s' passed to --ignore, ignoring.\n", argv[1]);
 	else
 	  hwloc_topology_set_type_filter(topology, type, HWLOC_TYPE_FILTER_KEEP_NONE);
@@ -268,7 +268,7 @@ int main(int argc, char *argv[])
     if (from_type) {
       hwloc_obj_type_t type;
       union hwloc_obj_attr_u attr;
-      if (hwloc_type_sscanf(from_type, &type, &attr, sizeof(attr)) < 0
+      if (hwloc_type_sscanf(from_type, &type, NULL, &attr, sizeof(attr)) < 0
           || (from_depth = hwloc_get_type_depth_with_attr(topology, type, &attr, sizeof(attr))) < 0) {
 	fprintf(stderr, "Unsupported or unavailable type `%s' passed to --from, ignoring.\n", from_type);
 	return EXIT_FAILURE;
@@ -279,7 +279,7 @@ int main(int argc, char *argv[])
     if (to_type) {
       hwloc_obj_type_t type;
       union hwloc_obj_attr_u attr;
-      if (hwloc_type_sscanf(to_type, &type, &attr, sizeof(attr)) < 0
+      if (hwloc_type_sscanf(to_type, &type, NULL, &attr, sizeof(attr)) < 0
           || (to_depth = hwloc_get_type_depth_with_attr(topology, type, &attr, sizeof(attr))) < 0) {
 	return EXIT_FAILURE;
       }

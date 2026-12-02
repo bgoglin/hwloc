@@ -1134,7 +1134,7 @@ main (int argc, char *argv[])
 	  allcaches = 1;
 	else if (!strcmp(argv[1], "icache"))
 	  allicaches = 1;
-	else if (hwloc_type_sscanf(argv[1], &type, NULL, 0) < 0) {
+	else if (hwloc_type_sscanf(argv[1], &type, NULL, NULL, 0) < 0) {
 	  fprintf(stderr, "Unsupported type `%s' passed to --filter.\n", argv[1]);
 	  goto out_usagefailure;
 	}
@@ -1173,7 +1173,7 @@ main (int argc, char *argv[])
 	  fprintf(stderr, "--ignore Cache not supported anymore, use --no-caches instead.\n");
 	  goto out_usagefailure;
 	}
-	if (hwloc_type_sscanf(argv[1], &type, NULL, 0) < 0)
+	if (hwloc_type_sscanf(argv[1], &type, NULL, NULL, 0) < 0)
 	  fprintf(stderr, "Unsupported type `%s' passed to --ignore, ignoring.\n", argv[1]);
 	else if (type == HWLOC_OBJ_PU)
 	  loutput.ignore_pus = 1;
@@ -1241,7 +1241,7 @@ main (int argc, char *argv[])
       else if (!strncmp (argv[0], "--no-factorize=", 15)) {
 	hwloc_obj_type_t type;
 	const char *tmp = argv[0]+15;
-	if (hwloc_type_sscanf(tmp, &type, NULL, 0) < 0) {
+	if (hwloc_type_sscanf(tmp, &type, NULL, NULL, 0) < 0) {
 	  fprintf(stderr, "Unsupported parameter `%s' passed to %s, ignoring.\n", tmp, argv[0]);
 	  goto out_usagefailure;
 	}
@@ -1259,7 +1259,7 @@ main (int argc, char *argv[])
 	const char *sep1, *sep2, *sep3;
 
 	if (*tmp < '0' || *tmp > '9') {
-	  if (hwloc_type_sscanf(tmp, &type, NULL, 0) < 0) {
+	  if (hwloc_type_sscanf(tmp, &type, NULL, NULL, 0) < 0) {
 	    fprintf(stderr, "Unsupported type `%s' passed to %s, ignoring.\n", tmp, argv[0]);
 	    goto out_usagefailure;
 	  }
@@ -1358,7 +1358,7 @@ main (int argc, char *argv[])
 	  hwloc_obj_type_t type;
 	  if (end)
 	    *end = '\0';
-	  if (hwloc_type_sscanf(tmp, &type, NULL, 0) < 0)
+	  if (hwloc_type_sscanf(tmp, &type, NULL, NULL, 0) < 0)
 	    fprintf(stderr, "Unsupported type `%s' passed to %s, ignoring.\n", tmp, argv[0]);
 	  else
 	    loutput.force_orient[type] = orient;
@@ -1466,7 +1466,7 @@ main (int argc, char *argv[])
 	    hwloc_obj_type_t type;
 	    if (sep)
 	      *sep = '\0';
-	    if (hwloc_type_sscanf(tmp, &type, NULL, 0) < 0)
+	    if (hwloc_type_sscanf(tmp, &type, NULL, NULL, 0) < 0)
 	      if (!hwloc_strncasecmp(tmp, "cache", 5)) {
 		for(i=HWLOC_OBJ_TYPE_MIN; i<HWLOC_OBJ_TYPE_MAX; i++)
 		  if (hwloc_obj_type_is_cache(i))

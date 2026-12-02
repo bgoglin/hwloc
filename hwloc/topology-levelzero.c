@@ -499,7 +499,7 @@ hwloc__levelzero_devices_get(struct hwloc_topology *topology,
       snprintf(buffer, sizeof(buffer), "ze%u", zeidx); // ze0d0 ?
       osdev->name = strdup(buffer);
       osdev->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
-      osdev->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_COPROC | HWLOC_OSDEV_SUBTYPE_GPU;
+      osdev->subtype = HWLOC_OSDEV_SUBTYPE_COPROC | HWLOC_OSDEV_SUBTYPE_GPU;
       osdev->subtype_string = strdup("LevelZero");
 
       snprintf(buffer, sizeof(buffer), "%u", i);
@@ -548,7 +548,7 @@ hwloc__levelzero_devices_get(struct hwloc_topology *topology,
             snprintf(tmp, sizeof(tmp), "ze%u.%u", zeidx, k);
             subosdevs[k]->name = strdup(tmp);
             subosdevs[k]->depth = HWLOC_TYPE_DEPTH_UNKNOWN;
-            subosdevs[k]->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_COPROC | HWLOC_OSDEV_SUBTYPE_GPU;
+            subosdevs[k]->subtype = HWLOC_OSDEV_SUBTYPE_COPROC | HWLOC_OSDEV_SUBTYPE_GPU;
             subosdevs[k]->subtype_string = strdup("LevelZero");
             snprintf(tmp, sizeof(tmp), "%u", k);
             hwloc_obj_add_info(subosdevs[k], "LevelZeroSubdeviceID", tmp);

@@ -411,7 +411,7 @@ static void transform_distances(hwloc_topology_t topology, int topodepth)
 
     assert(distances_transform_replace_newtype);
 
-    if (hwloc_type_sscanf(distances_transform_replace_oldtype, &old_type, NULL, 0) < 0) {
+    if (hwloc_type_sscanf(distances_transform_replace_oldtype, &old_type, NULL, NULL, 0) < 0) {
       old_type = HWLOC_OBJ_OS_DEVICE;
       old_subtype = distances_transform_replace_oldtype;
     } else {
@@ -422,7 +422,7 @@ static void transform_distances(hwloc_topology_t topology, int topodepth)
       replace_with_NULL = 1;
     } else {
       replace_with_NULL = 0;
-      if (hwloc_type_sscanf(distances_transform_replace_newtype, &new_type, NULL, 0) < 0) {
+      if (hwloc_type_sscanf(distances_transform_replace_newtype, &new_type, NULL, NULL, 0) < 0) {
         new_type = HWLOC_OBJ_OS_DEVICE;
         new_subtype = distances_transform_replace_newtype;
       } else {
