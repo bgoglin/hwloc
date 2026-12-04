@@ -49,6 +49,18 @@ HWLOC_DECLSPEC int hwloc_distances_add(hwloc_topology_t topology,
 				       unsigned long kind, unsigned long flags)
   __hwloc_attribute_deprecated("since v2.5. Use the sequence hwloc_distances_add_{create + values + commit} instead");
 
+/* Backward compat with v2.x */
+#define HWLOC_OBJ_OSDEV_STORAGE HWLOC_OSDEV_SUBTYPE_STORAGE
+#define HWLOC_OBJ_OSDEV_MEMORY HWLOC_OSDEV_SUBTYPE_MEMORY
+#define HWLOC_OBJ_OSDEV_GPU HWLOC_OSDEV_SUBTYPE_GPU
+#define HWLOC_OBJ_OSDEV_COPROC HWLOC_OSDEV_SUBTYPE_COPROC
+#define HWLOC_OBJ_OSDEV_NETWORK HWLOC_OSDEV_SUBTYPE_NETWORK
+#define HWLOC_OBJ_OSDEV_OPENFABRICS HWLOC_OSDEV_SUBTYPE_OPENFABRICS
+#define HWLOC_OBJ_OSDEV_DMA HWLOC_OSDEV_SUBTYPE_DMA
+
+typedef hwloc_obj_subtype_t hwloc_obj_osdev_types_t
+  __hwloc_attribute_deprecated("since v3.0. Use hwloc_obj_subtype_t");
+
 #ifdef __cplusplus
 } /* extern "C" */
 #endif

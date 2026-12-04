@@ -119,8 +119,8 @@ int main(void)
 
       assert(has_opencl_backend);
 
-      assert((osdev->attr->osdev.types == HWLOC_OBJ_OSDEV_COPROC)
-             || (osdev->attr->osdev.types == (HWLOC_OBJ_OSDEV_COPROC|HWLOC_OBJ_OSDEV_GPU)));
+      assert((osdev->attr->osdev.types == HWLOC_OSDEV_SUBTYPE_COPROC)
+             || (osdev->attr->osdev.types == (HWLOC_OSDEV_SUBTYPE_COPROC|HWLOC_OSDEV_SUBTYPE_GPU)));
 
       value = osdev->subtype_string;
       assert(value);

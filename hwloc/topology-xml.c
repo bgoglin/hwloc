@@ -987,47 +987,47 @@ hwloc__xml_import_object(hwloc_topology_t topology,
     case 0: /* v2 Block */
       if ((obj->name && !strncmp(obj->name, "dax", 3))) {
         /* DAX is MEMORY, and STORAGE if NVM */
-        obj->attr->osdev.types = HWLOC_OBJ_OSDEV_MEMORY;
+        obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_MEMORY;
         if (obj->subtype_string && !strcmp(obj->subtype_string, "NVM"))
-          obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_STORAGE;
+          obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_STORAGE;
       } else if (obj->subtype_string && !strcmp(obj->subtype_string, "CXLMem")) {
         /* CXL is MEMORY, and STORAGE if there's some PMEM */
         const char *info = hwloc_obj_get_info_by_name(obj, "CXLPMEMSize");
-        obj->attr->osdev.types = HWLOC_OBJ_OSDEV_MEMORY;
+        obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_MEMORY;
         if (info)
-          obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_STORAGE;
+          obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_STORAGE;
       } else {
         /* anything else is STORAGE */
-        obj->attr->osdev.types = HWLOC_OBJ_OSDEV_STORAGE;
+        obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_STORAGE;
       }
       break;
     case 1: /* v2 GPU */
-      obj->attr->osdev.types = HWLOC_OBJ_OSDEV_GPU;
+      obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_GPU;
       if (obj->name && (!strncmp(obj->name, "rsmi", 4) || !strncmp(obj->name, "nvml", 4) /* no RSMI/NVML subtype for v2.5 */))
-        obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_COPROC;
+        obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_COPROC;
       break;
     case 2: /* v2 Net */
-      obj->attr->osdev.types = HWLOC_OBJ_OSDEV_NETWORK;
+      obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_NETWORK;
       break;
     case 3: /* v2 OFED */
       /* everything is NET and OFED, except BXI which became NET only */
-      obj->attr->osdev.types = HWLOC_OBJ_OSDEV_NETWORK;
+      obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_NETWORK;
       if (!obj->subtype_string || strcmp(obj->subtype_string, "BXI"))
-        obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_OPENFABRICS;
+        obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_OPENFABRICS;
       break;
     case 4: /* v2 DMA */
-      obj->attr->osdev.types = HWLOC_OBJ_OSDEV_DMA;
+      obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_DMA;
       break;
     case 5: /* v2 COPROC */
-      obj->attr->osdev.types = HWLOC_OBJ_OSDEV_COPROC;
+      obj->attr->osdev.types = HWLOC_OSDEV_SUBTYPE_COPROC;
       if (obj->subtype_string) {
         /* CUDA and L0 are also GPU, and OpenCL GPU obviously */
         if (!strcmp(obj->subtype_string, "CUDA") || !strcmp(obj->subtype_string, "LevelZero"))
-          obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_GPU;
+          obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_GPU;
         else if (!strcmp(obj->subtype_string, "OpenCL")) {
           const char *info = hwloc_obj_get_info_by_name(obj, "OpenCLDeviceType");
           if (info && !strcmp(info, "GPU"))
-            obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_GPU;
+            obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_GPU;
         }
       }
       break;
@@ -1036,6 +1036,7 @@ hwloc__xml_import_object(hwloc_topology_t topology,
       obj->attr->osdev.types = 0;
       break;
     }
+    /* TODO update the new subtype */
   }
 
   /* generate PCI localities from top level bridges or pcidevs if importing from v2 */
@@ -2677,23 +2678,23 @@ hwloc__xml_export_object_contents (hwloc__xml_export_state_t state, hwloc_topolo
     break;
   case HWLOC_OBJ_OS_DEVICE:
     if (v2export) {
-      if (obj->attr->osdev.types & (HWLOC_OBJ_OSDEV_STORAGE|HWLOC_OBJ_OSDEV_MEMORY)) {
+      if (obj->attr->osdev.types & (HWLOC_OSDEV_SUBTYPE_STORAGE|HWLOC_OSDEV_SUBTYPE_MEMORY)) {
         state->new_prop(state, "osdev_type", "0"); /* v2 Block */
-      } else if (obj->attr->osdev.types & HWLOC_OBJ_OSDEV_OPENFABRICS) {
+      } else if (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_OPENFABRICS) {
         state->new_prop(state, "osdev_type", "3"); /* v2 OFED */
-      } else if (obj->attr->osdev.types & HWLOC_OBJ_OSDEV_NETWORK) {
+      } else if (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_NETWORK) {
         if (obj->subtype_string && !strcmp(obj->subtype_string, "BXI"))
           state->new_prop(state, "osdev_type", "3"); /* v2 OFED */
         else
           state->new_prop(state, "osdev_type", "2"); /* v2 Net */
-      } else if (obj->attr->osdev.types & HWLOC_OBJ_OSDEV_DMA) {
+      } else if (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_DMA) {
         state->new_prop(state, "osdev_type", "4"); /* v2 DMA */
-      } else if (obj->attr->osdev.types & HWLOC_OBJ_OSDEV_COPROC) {
+      } else if (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_COPROC) {
         if (obj->name && (!strncmp(obj->name, "nvml", 4) || !strncmp(obj->name, "rsmi", 4)))
           state->new_prop(state, "osdev_type", "1"); /* v2 GPU */
         else
           state->new_prop(state, "osdev_type", "5"); /* v2 CoProc */
-      } else if (obj->attr->osdev.types & HWLOC_OBJ_OSDEV_GPU) {
+      } else if (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_GPU) {
         state->new_prop(state, "osdev_type", "1"); /* v2 GPU */
       }
     } else {

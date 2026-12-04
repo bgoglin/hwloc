@@ -1710,16 +1710,16 @@ Here is a list of OS device objects commonly created by hwloc
 components when I/O discovery is enabled and supported.
 
 <ul>
-<li>Hard disks, NVMe drives, etc. (::HWLOC_OBJ_OSDEV_STORAGE)
+<li>Hard disks, NVMe drives, etc. (::HWLOC_OSDEV_SUBTYPE_STORAGE)
  <ul>
  <li><em>sda</em> or <em>nvme0n1</em> (Linux component)</li>
  </ul>
 </li>
-<li>Non-volatile, high-bandwidth, or special-purpose or CXL memory devices (::HWLOC_OBJ_OSDEV_MEMORY, with also ::HWLOC_OBJ_OSDEV_STORAGE if non-volatile)
+<li>Non-volatile, high-bandwidth, or special-purpose or CXL memory devices (::HWLOC_OSDEV_SUBTYPE_MEMORY, with also ::HWLOC_OSDEV_SUBTYPE_STORAGE if non-volatile)
  <ul>
  <li><em>dax2.0</em> or <em>mem0</em> (Linux component)</li>
  </ul>
-<li>Network interfaces (::HWLOC_OBJ_OSDEV_NETWORK)
+<li>Network interfaces (::HWLOC_OSDEV_SUBTYPE_NETWORK)
  <ul>
  <li><em>eth0</em>, <em>wlan0</em>, <em>ib0</em> (Linux component)</li>
  <li><em>cxi0</em> and <em>hsn0</em> with "Slingshot" subtype for HPE Cray HSNs (Linux component).</li>
@@ -1727,12 +1727,12 @@ components when I/O discovery is enabled and supported.
  <li>OpenFabrics devices as explained below.
  </ul>
 </li>
-<li>OpenFabrics (InfiniBand, Omni-Path, usNIC, etc) HCAs (::HWLOC_OBJ_OSDEV_OPENFABRICS and ::HWLOC_OBJ_OSDEV_NETWORK)
+<li>OpenFabrics (InfiniBand, Omni-Path, usNIC, etc) HCAs (::HWLOC_OSDEV_SUBTYPE_OPENFABRICS and ::HWLOC_OSDEV_SUBTYPE_NETWORK)
  <ul>
  <li><em>mlx5_0</em>, <em>hfi1_0</em>, <em>qib0</em>, <em>usnic_0</em> (Linux component)</li>
  </ul>
 </li>
-<li>GPUs (::HWLOC_OBJ_OSDEV_GPU and possibly ::HWLOC_OBJ_OSDEV_COPROC)
+<li>GPUs (::HWLOC_OSDEV_SUBTYPE_GPU and possibly ::HWLOC_OSDEV_SUBTYPE_COPROC)
  <ul>
  <li><em>:0.0</em> for the first display
   ("Display" subtype, from the GL component, using the NV-CONTROL X extension library, NVCtrl,
@@ -1742,7 +1742,7 @@ components when I/O discovery is enabled and supported.
  <li>Any GPU that may be used as a co-processor as explained below.
  </ul>
 </li>
-<li>Co-Processors (::HWLOC_OBJ_OSDEV_COPROC and possibly ::HWLOC_OBJ_OSDEV_GPU)
+<li>Co-Processors (::HWLOC_OSDEV_SUBTYPE_COPROC and possibly ::HWLOC_OSDEV_SUBTYPE_GPU)
  <ul>
  <li><em>opencl0d0</em> for the first device of the first OpenCL platform,
   <em>opencl1d3</em> for the fourth device of the second OpenCL platform
@@ -1760,7 +1760,7 @@ components when I/O discovery is enabled and supported.
   ("VectorEngine" subtype, from the Linux component)</li>
  </ul>
 </li>
-<li>DMA engine channel (::HWLOC_OBJ_OSDEV_DMA)
+<li>DMA engine channel (::HWLOC_OSDEV_SUBTYPE_DMA)
  <ul>
  <li><em>dma0chan0</em> (Linux component) when all OS devices are enabled (::HWLOC_TYPE_FILTER_KEEP_ALL)</li>
  </ul>
@@ -1967,8 +1967,8 @@ description string.
 
 OS devices also have a specific <tt>obj->attr->osdev.type</tt> bitmask
 for distinguishing between NICs, GPUs, etc.
-For instance a GPU coprocessor has both ::HWLOC_OBJ_OSDEV_COPROC and
-::HWLOC_OBJ_OSDEV_GPU bits in this bitmask (see also \ref iodevices_osdev).
+For instance a GPU coprocessor has both ::HWLOC_OSDEV_SUBTYPE_COPROC and
+::HWLOC_OSDEV_SUBTYPE_GPU bits in this bitmask (see also \ref iodevices_osdev).
 
 <br/>
 
@@ -4975,11 +4975,17 @@ Instead of a single value, many existing devices now combine two values.
 See \ref iodevices_osdev for details.
 <br/>
 
-Type hwloc_obj_osdev_type_t is also renamed to ::hwloc_obj_osdev_types_t.
+Values are renamed with prefix HWLOC_OSDEV_SUBTYPE_, for instance
+HWLOC_OBJ_OSDEV_GPU is now ::HWLOC_OSDEV_SUBTYPE_GPU.
+<br/>
+
+Type hwloc_obj_osdev_type_t is also replaced by the generic ::hwloc_obj_subtype_t.
+<br/>
+
 Codes looking OS device types should be updated as follows:
 \verbatim
 #if HWLOC_API_VERSION >= 0x30000
-  if (obj->type == HWLOC_OBJ_OS_DEVICE && (obj->attr->osdev.types & HWLOC_OBJ_OSDEV_GPU))
+  if (obj->type == HWLOC_OBJ_OS_DEVICE && (obj->attr->osdev.types & HWLOC_OSDEV_SUBTYPE_GPU))
     /* obj is a 3.x GPU OS device */
 #else
   if (obj->type == HWLOC_OBJ_OS_DEVICE && obj->attr->osdev.type == HWLOC_OBJ_OSDEV_GPU)
@@ -5137,11 +5143,6 @@ Note that hwloc v3.x can neither import from nor export to hwloc 1.x.
 \section upgrade_to_api_3x_deprecations API Deprecations
 
 <ul>
-
-<li>
-HWLOC_OBJ_OSDEV_BLOCK deprecated in favor of ::HWLOC_OBJ_OSDEV_STORAGE
-(or ::HWLOC_OBJ_OSDEV_MEMORY or both, depending on the device) since hwloc 3.0.
-</li>
 
 <li>
 HWLOC_TOPOLOGY_FLAG_WHOLE_SYSTEM deprecated in favor of

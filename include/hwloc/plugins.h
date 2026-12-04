@@ -531,9 +531,9 @@ hwloc_filter_check_pcidev_subtype_important(unsigned classid)
  * \return 1 if important, 0 otherwise.
  */
 static __hwloc_inline int
-hwloc_filter_check_osdev_subtype_important(hwloc_obj_osdev_types_t subtype)
+hwloc_filter_check_osdev_subtype_important(hwloc_obj_subtype_t subtype)
 {
-  return (subtype && subtype != HWLOC_OBJ_OSDEV_DMA);
+  return (subtype && subtype != HWLOC_OSDEV_SUBTYPE_DMA);
 }
 
 /** \brief Check whether a non-I/O object type should be filtered-out.

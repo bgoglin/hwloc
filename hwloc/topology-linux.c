@@ -3257,7 +3257,7 @@ annotate_dax_parent(hwloc_obj_t obj, const char *name, int fsroot_fd)
   if (strstr(begin, "ndbus")) {
     type = "NVM";
     if (obj->type == HWLOC_OBJ_OS_DEVICE)
-      obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_STORAGE;
+      obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_STORAGE;
   } else {
     type = "SPM";
   }
@@ -5724,7 +5724,7 @@ hwloc_linuxfs_find_osdev_parent(struct hwloc_topology *topology, int root_fd,
 }
 
 static hwloc_obj_t
-hwloc_linux_add_os_device(struct hwloc_topology *topology, struct hwloc_obj *pcidev, hwloc_obj_osdev_types_t type, const char *name)
+hwloc_linux_add_os_device(struct hwloc_topology *topology, struct hwloc_obj *pcidev, hwloc_obj_subtype_t type, const char *name)
 {
   struct hwloc_obj *obj = hwloc_alloc_setup_object(topology, HWLOC_OBJ_OS_DEVICE, HWLOC_UNKNOWN_INDEX);
   obj->name = strdup(name);
@@ -5943,7 +5943,7 @@ hwloc_linuxfs_lookup_block_class(struct hwloc_topology *topology, struct hwloc_l
      * (unless WHOLE_IO is enabled).
      */
 
-    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OBJ_OSDEV_STORAGE, dirent->d_name);
+    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OSDEV_SUBTYPE_STORAGE, dirent->d_name);
 
     hwloc_linuxfs_block_class_fillinfos(data, obj, path);
   }
@@ -6014,8 +6014,8 @@ hwloc_linuxfs_lookup_dax_class(struct hwloc_topology *topology, struct hwloc_lin
       if (!parent)
 	continue;
 
-      obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OBJ_OSDEV_MEMORY, dirent->d_name);
-      /* annotate_dax_parent() will add HWLOC_OBJ_OSDEV_STORAGE if NVM */
+      obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OSDEV_SUBTYPE_MEMORY, dirent->d_name);
+      /* annotate_dax_parent() will add HWLOC_OSDEV_SUBTYPE_STORAGE if NVM */
       annotate_dax_parent(obj, dirent->d_name, root_fd);
 
       hwloc_linuxfs_dax_class_fillinfos(root_fd, obj, path);
@@ -6099,7 +6099,7 @@ hwloc_linuxfs_lookup_net_class(struct hwloc_topology *topology, struct hwloc_lin
     if (!parent)
       continue;
 
-    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OBJ_OSDEV_NETWORK, dirent->d_name);
+    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OSDEV_SUBTYPE_NETWORK, dirent->d_name);
 
     hwloc_linuxfs_net_class_fillinfos(root_fd, obj, path);
   }
@@ -6219,7 +6219,7 @@ hwloc_linuxfs_lookup_infiniband_class(struct hwloc_topology *topology, struct hw
     if (!parent)
       continue;
 
-    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OBJ_OSDEV_NETWORK | HWLOC_OBJ_OSDEV_OPENFABRICS, dirent->d_name);
+    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OSDEV_SUBTYPE_NETWORK | HWLOC_OSDEV_SUBTYPE_OPENFABRICS, dirent->d_name);
 
     hwloc_linuxfs_infiniband_class_fillinfos(root_fd, obj, path);
   }
@@ -6272,7 +6272,7 @@ hwloc_linuxfs_lookup_bxi_class(struct hwloc_topology *topology, struct hwloc_lin
     if (!parent)
       continue;
 
-    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OBJ_OSDEV_NETWORK, dirent->d_name);
+    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OSDEV_SUBTYPE_NETWORK, dirent->d_name);
 
     hwloc_linuxfs_bxi_class_fillinfos(root_fd, obj, path);
   }
@@ -6333,7 +6333,7 @@ hwloc_linuxfs_lookup_cxi_class(struct hwloc_topology *topology, struct hwloc_lin
     if (!parent)
       continue;
 
-    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OBJ_OSDEV_NETWORK, dirent->d_name);
+    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OSDEV_SUBTYPE_NETWORK, dirent->d_name);
 
     hwloc_linuxfs_cxi_class_fillinfos(root_fd, obj, path);
   }
@@ -6467,7 +6467,7 @@ hwloc_linuxfs_lookup_ve_class(struct hwloc_topology *topology, struct hwloc_linu
     if (!parent)
       continue;
 
-    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OBJ_OSDEV_COPROC, dirent->d_name);
+    obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OSDEV_SUBTYPE_COPROC, dirent->d_name);
 
     hwloc_linuxfs_ve_class_fillinfos(root_fd, obj, path);
   }
@@ -6523,7 +6523,7 @@ hwloc_linuxfs_lookup_drm_class(struct hwloc_topology *topology, struct hwloc_lin
     if (!parent)
       continue;
 
-    hwloc_linux_add_os_device(topology, parent, HWLOC_OBJ_OSDEV_GPU, dirent->d_name);
+    hwloc_linux_add_os_device(topology, parent, HWLOC_OSDEV_SUBTYPE_GPU, dirent->d_name);
   }
 
   closedir(dir);
@@ -6557,7 +6557,7 @@ hwloc_linuxfs_lookup_dma_class(struct hwloc_topology *topology, struct hwloc_lin
     if (!parent)
       continue;
 
-    hwloc_linux_add_os_device(topology, parent, HWLOC_OBJ_OSDEV_DMA, dirent->d_name);
+    hwloc_linux_add_os_device(topology, parent, HWLOC_OSDEV_SUBTYPE_DMA, dirent->d_name);
   }
 
   closedir(dir);
@@ -6588,7 +6588,7 @@ hwloc_linuxfs_cxlmem_fillinfos(int root_fd,
       snprintf(tmp, sizeof(tmp), "%lluKiB", value / 1024);
       hwloc_obj_add_info(obj, "CXLPMEMSize", tmp);
     }
-    obj->attr->osdev.types |= HWLOC_OBJ_OSDEV_STORAGE;
+    obj->attr->osdev.types |= HWLOC_OSDEV_SUBTYPE_STORAGE;
   }
 
   snprintf(path, sizeof(path), "%s/serial", osdevpath);
@@ -6621,8 +6621,8 @@ hwloc_linuxfs_lookup_cxlmem(struct hwloc_topology *topology, struct hwloc_linux_
       if (!parent)
 	continue;
 
-      obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OBJ_OSDEV_MEMORY, dirent->d_name);
-      /* hwloc_linuxfs_cxlmem_fillinfos() will add HWLOC_OBJ_OSDEV_STORAGE if PMEM */
+      obj = hwloc_linux_add_os_device(topology, parent, HWLOC_OSDEV_SUBTYPE_MEMORY, dirent->d_name);
+      /* hwloc_linuxfs_cxlmem_fillinfos() will add HWLOC_OSDEV_SUBTYPE_STORAGE if PMEM */
       hwloc_linuxfs_cxlmem_fillinfos(root_fd, obj, path);
     }
     closedir(dir);
