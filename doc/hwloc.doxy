@@ -1968,6 +1968,8 @@ description string.
 The subtype bitmask may for instance specify that an OS device corresponds
 to a GPU coprocessor by containing both ::HWLOC_OSDEV_SUBTYPE_COPROC and
 ::HWLOC_OSDEV_SUBTYPE_GPU bits (see also \ref iodevices_osdev).
+For a CXL-DRAM NUMA node, it would rather be ::HWLOC_NUMANODE_SUBTYPE_DRAM
+and ::HWLOC_NUMANODE_SUBTYPE_CXL.
 
 <br/>
 
@@ -2717,6 +2719,7 @@ NUMA nodes are then annotated accordingly:
 <li> Each node object has its subtype string set to <tt>HBM</tt>,
  <tt>DRAM</tt> or <tt>CXL-DRAM</tt>
  (see other possible values in \ref attributes_normal).
+ Its subtype bitmask also contains bits such as ::HWLOC_NUMANODE_SUBTYPE_HBM.
 <li> Each node also has an attribute <tt>node->attr->numanode.memory_tier</tt>
  containing the tier index.
 </ul>

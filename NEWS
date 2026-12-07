@@ -35,6 +35,7 @@ for more details.
 * Objects and data structures
   + The object subtype field is now an uint64_t bitmask.
     - The old subtype string is renamed into subtype_string.
+    - For NUMA nodes, it contains bits such as DRAM, HBM or CXL.
     - The former OS device "type" attribute is now a bitmask stored
       in the new subtype.
       . "Block" OS devices are now "Storage" (for actual Block devices)

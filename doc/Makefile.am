@@ -275,6 +275,12 @@ man3_object_types_DATA = \
         $(DOX_MAN_DIR)/man3/HWLOC_OBJ_BRIDGE_PCI.3 \
         $(DOX_MAN_DIR)/man3/hwloc_obj_bridge_type_e.3 \
         $(DOX_MAN_DIR)/man3/hwloc_obj_bridge_type_t.3 \
+        $(DOX_MAN_DIR)/man3/HWLOC_NUMANODE_SUBTYPE_HBM.3 \
+        $(DOX_MAN_DIR)/man3/HWLOC_NUMANODE_SUBTYPE_DRAM.3 \
+        $(DOX_MAN_DIR)/man3/HWLOC_NUMANODE_SUBTYPE_GPU.3 \
+        $(DOX_MAN_DIR)/man3/HWLOC_NUMANODE_SUBTYPE_SPM.3 \
+        $(DOX_MAN_DIR)/man3/HWLOC_NUMANODE_SUBTYPE_NVM.3 \
+        $(DOX_MAN_DIR)/man3/HWLOC_NUMANODE_SUBTYPE_CXL.3 \
         $(DOX_MAN_DIR)/man3/HWLOC_OSDEV_SUBTYPE_STORAGE.3 \
         $(DOX_MAN_DIR)/man3/HWLOC_OSDEV_SUBTYPE_DMA.3 \
         $(DOX_MAN_DIR)/man3/HWLOC_OSDEV_SUBTYPE_GPU.3 \

@@ -382,9 +382,17 @@ typedef hwloc_uint64_t hwloc_obj_subtype_t;
 /** \brief Subtype values that may be OR'ed in hwloc_obj_subtype_t
  * to better describe the type of an object.
  *
- * Only used for OS devices for now.
+ * Only used for NUMA nodes and OS devices for now.
  */
 enum hwloc_obj_subtype_e {
+  /* NUMA node subtypes */
+  HWLOC_NUMANODE_SUBTYPE_HBM  = (1UL<<0), /**< \brief NUMA node with High Bandwidth Memory. */
+  HWLOC_NUMANODE_SUBTYPE_DRAM = (1UL<<1), /**< \brief NUMA node with DRAM. */
+  HWLOC_NUMANODE_SUBTYPE_GPU  = (1UL<<2), /**< \brief NUMA node with GPU memory. */
+  HWLOC_NUMANODE_SUBTYPE_SPM  = (1UL<<3), /**< \brief NUMA node with Specific-Purpose Memory. */
+  HWLOC_NUMANODE_SUBTYPE_NVM  = (1UL<<4), /**< \brief NUMA node with Non-Volatile Memory. */
+  HWLOC_NUMANODE_SUBTYPE_CXL  = (1UL<<5), /**< \brief NUMA node connected through CXL. */
+
   /* OS device subtypes */
   HWLOC_OSDEV_SUBTYPE_STORAGE = (1ULL<<0),     /**< \brief Operating system storage device (e.g. block).
                                                 * For instance "sda" or "pmem0" on Linux,

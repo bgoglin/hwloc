@@ -1910,6 +1910,7 @@ hwloc__apply_memtiers_attrs(hwloc_topology_t topology,
         } else
           hwloc_debug("  node L#%u P#%u already marked as %s, not setting %s\n",
                       node->logical_index, node->os_index, node->subtype_string, subtype);
+        node->subtype = tiers[j].kinds;
         node->attr->numanode.memory_tier = j;
         break; /* each node is in a single tier */
       }
@@ -1926,6 +1927,7 @@ hwloc__clear_memtiers_attrs(hwloc_topology_t topology)
 {
   hwloc_obj_t node = NULL;
   while ((node = hwloc_get_next_obj_by_type(topology, HWLOC_OBJ_NUMANODE, node)) != NULL) {
+    node->subtype = 0;
     node->attr->numanode.memory_tier = 0;
   }
 }
@@ -2028,6 +2030,18 @@ hwloc_internal_memtiers_init(struct hwloc_topology *topology)
 {
   topology->nr_memtiers = 0;
   topology->memtiers = NULL;
+
+  /* use the same values for tier kind and obj->kinds */
+  HWLOC_BUILD_ASSERT((hwloc_obj_type_t)HWLOC_MEMORY_TIER_HBM == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_HBM);
+  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_DRAM == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_DRAM);
+  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_GPU == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_GPU);
+  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_SPM == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_SPM);
+  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_NVM == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_NVM);
+  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_CXL == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_CXL);
+
+  /* compare_tiers_by_bw_and_kinds() needs higher-bandwidth kinds first */
+  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_HBM < (hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_DRAM);
+  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_DRAM < (hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_NVM);
 }
 
 /* nodeset is either used or freed by the callee */
