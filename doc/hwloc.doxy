@@ -2785,7 +2785,7 @@ To list all the physical indexes of Tier-0 NUMA nodes (HBM P\#2 and P\#3 not sho
 $ hwloc-calc -I 'numa[tier=0]' -p all
 2,3
 \endverbatim
-To find the memory kind of a NUMA node, one may look at its info attribute
+To find the memory tier of a NUMA node, one may look at its info attribute
 or use hwloc-calc:
 \verbatim
 $ hwloc-info --get-attr "memory tier" numa:1

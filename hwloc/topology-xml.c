@@ -1713,7 +1713,7 @@ hwloc__xml_import_memtier(hwloc_topology_t topology,
                           hwloc__xml_import_state_t state)
 {
   hwloc_bitmap_t nodeset = NULL;
-  unsigned long kinds = 0;
+  hwloc_obj_subtype_t subtype = 0;
   struct hwloc_infos_s infos;
   int ret;
 
@@ -1727,8 +1727,8 @@ hwloc__xml_import_memtier(hwloc_topology_t topology,
       if (!nodeset)
         nodeset = hwloc_bitmap_alloc();
       hwloc_bitmap_sscanf(nodeset, attrvalue);
-    } else if (!strcmp(attrname, "kinds")) {
-      kinds = atoi(attrvalue);
+    } else if (!strcmp(attrname, "subtype_value")) {
+      subtype = strtoull(attrvalue, NULL, 0);
     } else {
       if (state->global->show_errors)
         fprintf(stderr, "%s: ignoring unknown memtier attribute %s\n",
@@ -1776,7 +1776,7 @@ hwloc__xml_import_memtier(hwloc_topology_t topology,
     hwloc__free_infos(&infos);
     hwloc_bitmap_free(nodeset);
   } else {
-    hwloc_internal_memtier_import(topology, kinds, nodeset, &infos);
+    hwloc_internal_memtier_import(topology, subtype, nodeset, &infos);
   }
 
   return state->global->close_tag(state);
@@ -3024,12 +3024,12 @@ hwloc__xml_export_memtiers(hwloc__xml_export_state_t state, hwloc_topology_t top
     struct hwloc_internal_memtier_s *tier = &topology->memtiers[i];
     struct hwloc__xml_export_state_s cstate;
     char *setstring;
-    char tmp[11];
+    char tmp[23];
     unsigned j;
 
     state->new_child(state, &cstate, "memtier");
-    snprintf(tmp, sizeof(tmp), "%lu", tier->kinds);
-    cstate.new_prop(&cstate, "kinds", tmp);
+    snprintf(tmp, sizeof(tmp), "0x%llx", (unsigned long long) tier->subtype);
+    cstate.new_prop(&cstate, "subtype_value", tmp);
     hwloc_bitmap_asprintf(&setstring, tier->nodeset);
     cstate.new_prop(&cstate, "nodeset", setstring);
     free(setstring);

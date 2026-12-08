@@ -488,15 +488,15 @@ static void output_memtier(struct lstopo_output *loutput)
   nr = hwloc_memtiers_get_nr(topology, 0);
 
   for(i=0; i<nr; i++) {
-    unsigned long kinds;
+    hwloc_obj_subtype_t subtype;
     struct hwloc_infos_s *infosp;
     int err;
 
-    err = hwloc_memtiers_get_info(topology, i, nodeset, &kinds, &infosp, 0);
+    err = hwloc_memtiers_get_info(topology, i, nodeset, &subtype, &infosp, 0);
     if (!err) {
       char *nodesets;
       hwloc_bitmap_asprintf(&nodesets, nodeset);
-      printf("Memory tier #%u kinds %lu nodeset %s\n", i, kinds, nodesets);
+      printf("Memory tier #%u subtype 0x%llx nodeset %s\n", i, (unsigned long long) subtype, nodesets);
       free(nodesets);
       if (infosp)
         for(j=0; j<infosp->count; j++)

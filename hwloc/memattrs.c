@@ -1332,58 +1332,48 @@ hwloc_topology_get_default_nodeset(hwloc_topology_t topology,
  * Using memattrs to identify HBM/DRAM
  */
 
-enum hwloc_memory_tier_kind_e {
-  /* WARNING: keep higher BW kinds first for compare_tiers_by_bw_and_kinds() when BW info is missing */
-  HWLOC_MEMORY_TIER_HBM  = 1UL<<0,
-  HWLOC_MEMORY_TIER_DRAM = 1UL<<1,
-  HWLOC_MEMORY_TIER_GPU  = 1UL<<2,
-  HWLOC_MEMORY_TIER_SPM  = 1UL<<3, /* Specific-Purpose Memory is usually HBM, we'll use BW to confirm or force*/
-  HWLOC_MEMORY_TIER_NVM  = 1UL<<4,
-  HWLOC_MEMORY_TIER_CXL  = 1UL<<5
-};
-typedef unsigned long hwloc_memory_tier_kinds_t;
-#define HWLOC_MEMORY_TIER_UNKNOWN 0UL
+#define HWLOC_NUMANODE_SUBTYPE_UNKNOWN 0UL
 
-static const char * hwloc_memory_tier_kinds_snprintf(hwloc_memory_tier_kinds_t kinds)
+static const char * hwloc_numanode_subtype_snprintf(hwloc_obj_subtype_t subtype)
 {
-  switch (kinds) {
-  case HWLOC_MEMORY_TIER_DRAM: return "DRAM";
-  case HWLOC_MEMORY_TIER_HBM: return "HBM";
-  case HWLOC_MEMORY_TIER_GPU: return "GPUMemory";
-  case HWLOC_MEMORY_TIER_SPM: return "SPM";
-  case HWLOC_MEMORY_TIER_NVM: return "NVM";
-  case HWLOC_MEMORY_TIER_CXL:
-  case HWLOC_MEMORY_TIER_CXL|HWLOC_MEMORY_TIER_DRAM: return "CXL-DRAM";
-  case HWLOC_MEMORY_TIER_CXL|HWLOC_MEMORY_TIER_HBM: return "CXL-HBM";
-  case HWLOC_MEMORY_TIER_CXL|HWLOC_MEMORY_TIER_GPU: return "CXL-GPUMemory";
-  case HWLOC_MEMORY_TIER_CXL|HWLOC_MEMORY_TIER_SPM: return "CXL-SPM";
-  case HWLOC_MEMORY_TIER_CXL|HWLOC_MEMORY_TIER_NVM: return "CXL-NVM";
+  switch (subtype) {
+  case HWLOC_NUMANODE_SUBTYPE_DRAM: return "DRAM";
+  case HWLOC_NUMANODE_SUBTYPE_HBM: return "HBM";
+  case HWLOC_NUMANODE_SUBTYPE_GPU: return "GPUMemory";
+  case HWLOC_NUMANODE_SUBTYPE_SPM: return "SPM";
+  case HWLOC_NUMANODE_SUBTYPE_NVM: return "NVM";
+  case HWLOC_NUMANODE_SUBTYPE_CXL:
+  case HWLOC_NUMANODE_SUBTYPE_CXL|HWLOC_NUMANODE_SUBTYPE_DRAM: return "CXL-DRAM";
+  case HWLOC_NUMANODE_SUBTYPE_CXL|HWLOC_NUMANODE_SUBTYPE_HBM: return "CXL-HBM";
+  case HWLOC_NUMANODE_SUBTYPE_CXL|HWLOC_NUMANODE_SUBTYPE_GPU: return "CXL-GPUMemory";
+  case HWLOC_NUMANODE_SUBTYPE_CXL|HWLOC_NUMANODE_SUBTYPE_SPM: return "CXL-SPM";
+  case HWLOC_NUMANODE_SUBTYPE_CXL|HWLOC_NUMANODE_SUBTYPE_NVM: return "CXL-NVM";
   default: return NULL;
   }
 }
 
-static hwloc_memory_tier_kinds_t hwloc_memory_tier_kinds_sscanf(const char *name)
+static hwloc_obj_subtype_t hwloc_numanode_subtype_sscanf(const char *name)
 {
   if (!strcasecmp(name, "DRAM"))
-    return HWLOC_MEMORY_TIER_DRAM;
+    return HWLOC_NUMANODE_SUBTYPE_DRAM;
   if (!strcasecmp(name, "HBM"))
-    return HWLOC_MEMORY_TIER_HBM;
+    return HWLOC_NUMANODE_SUBTYPE_HBM;
   if (!strcasecmp(name, "GPUMemory"))
-    return HWLOC_MEMORY_TIER_GPU;
+    return HWLOC_NUMANODE_SUBTYPE_GPU;
   if (!strcasecmp(name, "SPM"))
-    return HWLOC_MEMORY_TIER_SPM;
+    return HWLOC_NUMANODE_SUBTYPE_SPM;
   if (!strcasecmp(name, "NVM"))
-    return HWLOC_MEMORY_TIER_NVM;
+    return HWLOC_NUMANODE_SUBTYPE_NVM;
   if (!strcasecmp(name, "CXL-DRAM"))
-    return HWLOC_MEMORY_TIER_CXL|HWLOC_MEMORY_TIER_DRAM;
+    return HWLOC_NUMANODE_SUBTYPE_CXL|HWLOC_NUMANODE_SUBTYPE_DRAM;
   if (!strcasecmp(name, "CXL-HBM"))
-    return HWLOC_MEMORY_TIER_CXL|HWLOC_MEMORY_TIER_HBM;
+    return HWLOC_NUMANODE_SUBTYPE_CXL|HWLOC_NUMANODE_SUBTYPE_HBM;
   if (!strcasecmp(name, "CXL-GPUMemory"))
-    return HWLOC_MEMORY_TIER_CXL|HWLOC_MEMORY_TIER_GPU;
+    return HWLOC_NUMANODE_SUBTYPE_CXL|HWLOC_NUMANODE_SUBTYPE_GPU;
   if (!strcasecmp(name, "CXL-SPM"))
-    return HWLOC_MEMORY_TIER_CXL|HWLOC_MEMORY_TIER_SPM;
+    return HWLOC_NUMANODE_SUBTYPE_CXL|HWLOC_NUMANODE_SUBTYPE_SPM;
   if (!strcasecmp(name, "CXL-NVM"))
-    return HWLOC_MEMORY_TIER_CXL|HWLOC_MEMORY_TIER_NVM;
+    return HWLOC_NUMANODE_SUBTYPE_CXL|HWLOC_NUMANODE_SUBTYPE_NVM;
   return 0;
 }
 
@@ -1392,16 +1382,21 @@ struct hwloc_memory_node_info_s {
   hwloc_obj_t node;
   uint64_t local_bw;
   uint64_t local_lat;
-  hwloc_memory_tier_kinds_t kinds;
+  hwloc_obj_subtype_t subtype;
   unsigned rank;
 };
 
-static int compare_node_infos_by_kinds_and_bw(const void *_a, const void *_b)
+static int compare_node_infos_by_subtype_and_bw(const void *_a, const void *_b)
 {
   const struct hwloc_memory_node_info_s *a = _a, *b = _b;
-  /* sort by kinds of node first */
-  if (a->kinds != b->kinds)
-    return a->kinds - b->kinds;
+
+  /* we need higher-bandwidth subtype first */
+  HWLOC_BUILD_ASSERT((int)HWLOC_NUMANODE_SUBTYPE_HBM < (int)HWLOC_NUMANODE_SUBTYPE_DRAM);
+  HWLOC_BUILD_ASSERT((int)HWLOC_NUMANODE_SUBTYPE_DRAM < (int)HWLOC_NUMANODE_SUBTYPE_NVM);
+
+  /* sort by subtype of node first */
+  if (a->subtype != b->subtype)
+    return a->subtype - b->subtype;
   /* then by bandwidth */
   if (a->local_bw > b->local_bw)
     return -1;
@@ -1410,7 +1405,7 @@ static int compare_node_infos_by_kinds_and_bw(const void *_a, const void *_b)
   return 0;
 }
 
-static int compare_tiers_by_bw_and_kinds(const void *_a, const void *_b)
+static int compare_tiers_by_bw_and_subtype(const void *_a, const void *_b)
 {
   const struct hwloc_internal_memtier_s *a = _a, *b = _b;
   /* sort by (average) BW first */
@@ -1420,9 +1415,9 @@ static int compare_tiers_by_bw_and_kinds(const void *_a, const void *_b)
     else if (a->local_bw_min + a->local_bw_max < b->local_bw_min + b->local_bw_max)
       return 1;
   }
-  /* then by tier type */
-  if (a->kinds != b->kinds)
-    return a->kinds - b->kinds;
+  /* then by tier subtype */
+  if (a->subtype != b->subtype)
+    return a->subtype - b->subtype;
   return 0;
 }
 
@@ -1472,25 +1467,25 @@ hwloc__group_memory_tiers(hwloc_topology_t topology,
     nodeinfos[i].node = node;
 
     /* defaults to unknown */
-    nodeinfos[i].kinds = HWLOC_MEMORY_TIER_UNKNOWN;
+    nodeinfos[i].subtype = HWLOC_NUMANODE_SUBTYPE_UNKNOWN;
     nodeinfos[i].local_bw = 0;
     nodeinfos[i].local_lat = 0;
 
-    /* try to get the kinds from the subtype (at least GPUMemory) */
+    /* try to get the subtype from the subtype string (at least GPUMemory) */
     if (node->subtype_string)
-      nodeinfos[i].kinds = hwloc_memory_tier_kinds_sscanf(node->subtype_string);
-    if (!nodeinfos[i].kinds) {
+      nodeinfos[i].subtype = hwloc_numanode_subtype_sscanf(node->subtype_string);
+    if (!nodeinfos[i].subtype) {
       /* otherwise use DAX info */
       const char *daxtype = hwloc_obj_get_info_by_name(node, "DAXType");
       if (daxtype)
-        nodeinfos[i].kinds = hwloc_memory_tier_kinds_sscanf(daxtype);
+        nodeinfos[i].subtype = hwloc_numanode_subtype_sscanf(daxtype);
       /* and add CXL flag */
       if (hwloc_obj_get_info_by_name(node, "CXLDevice") != NULL) {
         /* CXL is always SPM for now. HBM and DRAM not possible here yet.
          * Hence remove all but NVM first.
          */
-        nodeinfos[i].kinds &= HWLOC_MEMORY_TIER_NVM;
-        nodeinfos[i].kinds |= HWLOC_MEMORY_TIER_CXL;
+        nodeinfos[i].subtype &= HWLOC_NUMANODE_SUBTYPE_NVM;
+        nodeinfos[i].subtype |= HWLOC_NUMANODE_SUBTYPE_CXL;
       }
     }
 
@@ -1526,38 +1521,38 @@ hwloc__group_memory_tiers(hwloc_topology_t topology,
     }
   }
 
-  /* Sort nodes by tier kinds and bandwidth.
+  /* Sort nodes by subtype and bandwidth.
    *
    * We could also use the existing subtype but it's not clear it'd be better.
-   * For NVIDIA GPU, "GPUMemory" is set in the Linux backend, and used above to set tier kinds anyway.
+   * For NVIDIA GPU, "GPUMemory" is set in the Linux backend, and used above to set subtype anyway.
    * Existing subtypes could have been imported from XML, usually mostly OK except maybe SPM (fallback for I don't know)?
    * An envvar (or HWLOC_MEMTIERS_REFRESH special value?) could be passed to ignore existing subtypes,
    * but "GPUMemory" wouldn't be available anymore, we'd have to use something else like "PCIBusId",
    * but that one might not always be specific to GPU-backed NUMA nodes?
    */
   hwloc_debug("Sorting memory node infos...\n");
-  qsort(nodeinfos, n, sizeof(*nodeinfos), compare_node_infos_by_kinds_and_bw);
+  qsort(nodeinfos, n, sizeof(*nodeinfos), compare_node_infos_by_subtype_and_bw);
 #ifdef HWLOC_DEBUG
   for(i=0; i<n; i++)
-    hwloc_debug("  node info %u = node L#%u P#%u with info kinds %lx and local BW %llu lat %llu\n",
+    hwloc_debug("  node info %u = node L#%u P#%u with info subtype 0x%llx and local BW %llu lat %llu\n",
                 i,
                 nodeinfos[i].node->logical_index, nodeinfos[i].node->os_index,
-                nodeinfos[i].kinds,
+                (unsigned long long) nodeinfos[i].subtype,
                 (unsigned long long) nodeinfos[i].local_bw,
                 (unsigned long long) nodeinfos[i].local_lat);
 #endif
   /* now we have UNKNOWN nodes (sorted by BW only), then known ones */
 
   /* iterate among them and add a rank value.
-   * start from rank 0 and switch to next rank when the kinds changes or when the BW or latendy difference is > threshold */
+   * start from rank 0 and switch to next rank when the subtype changes or when the BW or latendy difference is > threshold */
   hwloc_debug("Starting memory tier #0 and iterating over nodes...\n");
   nodeinfos[0].rank = 0;
   for(i=1; i<n; i++) {
     /* reuse the same rank by default */
     nodeinfos[i].rank = nodeinfos[i-1].rank;
-    /* comparing kinds */
-    if (nodeinfos[i].kinds != nodeinfos[i-1].kinds) {
-      hwloc_debug("  Switching to memory tier #%u starting with node L#%u P#%u because of kinds\n",
+    /* comparing subtype */
+    if (nodeinfos[i].subtype != nodeinfos[i-1].subtype) {
+      hwloc_debug("  Switching to memory tier #%u starting with node L#%u P#%u because of subtype\n",
                   nodeinfos[i].rank, nodeinfos[i].node->logical_index, nodeinfos[i].node->os_index);
       nodeinfos[i].rank++;
       continue;
@@ -1601,15 +1596,15 @@ hwloc__group_memory_tiers(hwloc_topology_t topology,
       goto out_with_tiers;
     tiers[i].local_bw_min = tiers[i].local_bw_max = 0;
     tiers[i].local_lat_min = tiers[i].local_lat_max = 0;
-    tiers[i].kinds = HWLOC_MEMORY_TIER_UNKNOWN;
+    tiers[i].subtype = HWLOC_NUMANODE_SUBTYPE_UNKNOWN;
   }
   for(i=0; i<n; i++) {
     unsigned rank = nodeinfos[i].rank;
     assert(rank < nr_tiers);
     hwloc_bitmap_set(tiers[rank].nodeset, nodeinfos[i].node->os_index);
-    assert(tiers[rank].kinds == HWLOC_MEMORY_TIER_UNKNOWN
-           || tiers[rank].kinds == nodeinfos[i].kinds);
-    tiers[rank].kinds = nodeinfos[i].kinds;
+    assert(tiers[rank].subtype == HWLOC_NUMANODE_SUBTYPE_UNKNOWN
+           || tiers[rank].subtype == nodeinfos[i].subtype);
+    tiers[rank].subtype = nodeinfos[i].subtype;
     /* nodeinfos are sorted in BW order, no need to compare */
     if (!tiers[rank].local_bw_min)
       tiers[rank].local_bw_min = nodeinfos[i].local_bw;
@@ -1677,16 +1672,16 @@ hwloc__guess_dram_hbm_tiers(struct hwloc_internal_memtier_s *tier1,
   }
 
   /* assume tier1 == DRAM and tier2 == HBM */
-  tier1->kinds = HWLOC_MEMORY_TIER_DRAM;
-  tier2->kinds = HWLOC_MEMORY_TIER_HBM;
+  tier1->subtype = HWLOC_NUMANODE_SUBTYPE_DRAM;
+  tier2->subtype = HWLOC_NUMANODE_SUBTYPE_HBM;
   hwloc_debug("    Success\n");
   return 0;
 }
 
 static int
-hwloc__guess_memory_tiers_kinds(hwloc_topology_t topology __hwloc_attribute_unused,
-                                unsigned nr_tiers,
-                                struct hwloc_internal_memtier_s *tiers)
+hwloc__guess_memory_tiers_subtype(hwloc_topology_t topology __hwloc_attribute_unused,
+                                  unsigned nr_tiers,
+                                  struct hwloc_internal_memtier_s *tiers)
 {
   unsigned long flags;
   const char *env;
@@ -1722,19 +1717,19 @@ hwloc__guess_memory_tiers_kinds(hwloc_topology_t topology __hwloc_attribute_unus
   nr_unknown = nr_spm = nr_dram = nr_hbm = 0;
   unknown_tier[0] = unknown_tier[1] = spm_tier = NULL;
   for(i=0; i<nr_tiers; i++) {
-    switch (tiers[i].kinds) {
-    case HWLOC_MEMORY_TIER_UNKNOWN:
+    switch (tiers[i].subtype) {
+    case HWLOC_NUMANODE_SUBTYPE_UNKNOWN:
       if (nr_unknown < 2)
         unknown_tier[nr_unknown] = &tiers[i];
       nr_unknown++;
       break;
-    case HWLOC_MEMORY_TIER_DRAM:
+    case HWLOC_NUMANODE_SUBTYPE_DRAM:
       nr_dram++;
       break;
-    case HWLOC_MEMORY_TIER_HBM:
+    case HWLOC_NUMANODE_SUBTYPE_HBM:
       nr_hbm++;
       break;
-    case HWLOC_MEMORY_TIER_SPM:
+    case HWLOC_NUMANODE_SUBTYPE_SPM:
       spm_tier = &tiers[i];
       nr_spm++;
       break;
@@ -1766,9 +1761,9 @@ hwloc__guess_memory_tiers_kinds(hwloc_topology_t topology __hwloc_attribute_unus
   if (flags & HWLOC_GUESS_MEMTIERS_FLAG_SPM_IS_HBM) {
     /* force mark SPM as HBM */
     for(i=0; i<nr_tiers; i++)
-      if (tiers[i].kinds == HWLOC_MEMORY_TIER_SPM) {
+      if (tiers[i].subtype == HWLOC_NUMANODE_SUBTYPE_SPM) {
         hwloc_debug("Forcing SPM tier to HBM");
-        tiers[i].kinds = HWLOC_MEMORY_TIER_HBM;
+        tiers[i].subtype = HWLOC_NUMANODE_SUBTYPE_HBM;
       }
   }
 
@@ -1776,9 +1771,9 @@ hwloc__guess_memory_tiers_kinds(hwloc_topology_t topology __hwloc_attribute_unus
     /* force mark node0's tier as DRAM if we couldn't guess it */
     for(i=0; i<nr_tiers; i++)
       if (hwloc_bitmap_isset(tiers[i].nodeset, 0)
-          && tiers[i].kinds == HWLOC_MEMORY_TIER_UNKNOWN) {
+          && tiers[i].subtype == HWLOC_NUMANODE_SUBTYPE_UNKNOWN) {
         hwloc_debug("Forcing node0 tier to DRAM");
-        tiers[i].kinds = HWLOC_MEMORY_TIER_DRAM;
+        tiers[i].subtype = HWLOC_NUMANODE_SUBTYPE_DRAM;
         break;
       }
   }
@@ -1831,7 +1826,7 @@ hwloc__force_memory_tiers(hwloc_topology_t topology __hwloc_attribute_unused,
   while (1) {
     char *end;
     char *equal;
-    hwloc_memory_tier_kinds_t kinds;
+    hwloc_obj_subtype_t subtype;
 
     end = (char *) strchr(tmp, ';');
     if (end)
@@ -1849,11 +1844,11 @@ hwloc__force_memory_tiers(hwloc_topology_t topology __hwloc_attribute_unused,
       fprintf(stderr, "[hwloc/memtiers] empty forced tier nodeset `%s', aborting\n", tmp);
       goto out_with_tiers;
     }
-    kinds = hwloc_memory_tier_kinds_sscanf(equal+1);
-    if (!kinds)
-      hwloc_debug("failed to recognize forced tier kinds `%s'\n", equal+1);
+    subtype = hwloc_numanode_subtype_sscanf(equal+1);
+    if (!subtype)
+      hwloc_debug("failed to recognize forced tier subtype `%s'\n", equal+1);
     tiers[nr_tiers].nodeset = hwloc_bitmap_dup(nodeset);
-    tiers[nr_tiers].kinds = kinds;
+    tiers[nr_tiers].subtype = subtype;
     tiers[nr_tiers].local_bw_min = tiers[nr_tiers].local_bw_max = 0;
     tiers[nr_tiers].local_lat_min = tiers[nr_tiers].local_lat_max = 0;
     nr_tiers++;
@@ -1869,7 +1864,7 @@ hwloc__force_memory_tiers(hwloc_topology_t topology __hwloc_attribute_unused,
   for(i=0; i<nr_tiers; i++) {
     char *s;
     hwloc_bitmap_asprintf(&s, tiers[i].nodeset);
-    hwloc_debug("  tier #%u kinds %lx nodeset %s\n", i, tiers[i].kinds, s);
+    hwloc_debug("  tier #%u subtype 0x%llx nodeset %s\n", i, (unsigned long long) tiers[i].subtype, s);
     free(s);
   }
 #endif
@@ -1890,7 +1885,7 @@ hwloc__force_memory_tiers(hwloc_topology_t topology __hwloc_attribute_unused,
 
 static void
 hwloc__apply_memtiers_attrs(hwloc_topology_t topology,
-                            int force)
+                            int force_string)
 {
   struct hwloc_internal_memtier_s *tiers = topology->memtiers;
   unsigned nr_tiers = topology->nr_memtiers;
@@ -1900,17 +1895,17 @@ hwloc__apply_memtiers_attrs(hwloc_topology_t topology,
     unsigned j;
     for(j=0; j<nr_tiers; j++) {
       if (hwloc_bitmap_isset(tiers[j].nodeset, node->os_index)) {
-        const char *subtype = hwloc_memory_tier_kinds_snprintf(tiers[j].kinds);
-        if (!node->subtype_string || force) { /* don't overwrite the existing subtype unless forced */
-          if (subtype) { /* don't set a subtype for unknown tiers */
-            hwloc_debug("  marking node L#%u P#%u as %s (was %s)\n", node->logical_index, node->os_index, subtype, node->subtype_string);
+        const char *subtype_string = hwloc_numanode_subtype_snprintf(tiers[j].subtype);
+        if (!node->subtype_string || force_string) { /* don't overwrite the existing subtype unless forced */
+          if (subtype_string) { /* don't set a subtype for unknown tiers */
+            hwloc_debug("  marking node L#%u P#%u as %s (was %s)\n", node->logical_index, node->os_index, subtype_string, node->subtype_string);
             free(node->subtype_string);
-            node->subtype_string = strdup(subtype);
+            node->subtype_string = strdup(subtype_string);
           }
         } else
           hwloc_debug("  node L#%u P#%u already marked as %s, not setting %s\n",
-                      node->logical_index, node->os_index, node->subtype_string, subtype);
-        node->subtype = tiers[j].kinds;
+                      node->logical_index, node->os_index, node->subtype_string, subtype_string);
+        node->subtype = tiers[j].subtype;
         node->attr->numanode.memory_tier = j;
         break; /* each node is in a single tier */
       }
@@ -1986,18 +1981,18 @@ hwloc_internal_memtiers_build(hwloc_topology_t topology)
   if (!tiers)
     return 0;
 
-  hwloc__guess_memory_tiers_kinds(topology, nr_tiers, tiers);
+  hwloc__guess_memory_tiers_subtype(topology, nr_tiers, tiers);
 
-  if (nr_tiers == 1 && tiers[0].kinds == 0) {
+  if (nr_tiers == 1 && tiers[0].subtype == HWLOC_NUMANODE_SUBTYPE_UNKNOWN) {
     /* single tier with no information, ignore */
     hwloc_bitmap_free(tiers[0].nodeset);
     free(tiers);
     return 0;
   }
 
-  /* sort tiers by BW first, then by kinds */
+  /* sort tiers by BW first, then by subtype */
   hwloc_debug("Sorting memory tiers...\n");
-  qsort(tiers, nr_tiers, sizeof(*tiers), compare_tiers_by_bw_and_kinds);
+  qsort(tiers, nr_tiers, sizeof(*tiers), compare_tiers_by_bw_and_subtype);
 
  ready:
 #ifdef HWLOC_DEBUG
@@ -2006,9 +2001,10 @@ hwloc_internal_memtiers_build(hwloc_topology_t topology)
   for(i=0; i<nr_tiers; i++) {
     char *s;
     hwloc_bitmap_asprintf(&s, tiers[i].nodeset);
-    hwloc_debug("  tier %u = nodes %s with kinds %lx and local BW %llu-%llu lat %llu-%llu\n",
+    hwloc_debug("  tier %u = nodes %s with subtype 0x%llx and local BW %llu-%llu lat %llu-%llu\n",
                 i,
-                s, tiers[i].kinds,
+                s,
+                (unsigned long long) tiers[i].subtype,
                 (unsigned long long) tiers[i].local_bw_min,
                 (unsigned long long) tiers[i].local_bw_max,
                 (unsigned long long) tiers[i].local_lat_min,
@@ -2030,24 +2026,12 @@ hwloc_internal_memtiers_init(struct hwloc_topology *topology)
 {
   topology->nr_memtiers = 0;
   topology->memtiers = NULL;
-
-  /* use the same values for tier kind and obj->kinds */
-  HWLOC_BUILD_ASSERT((hwloc_obj_type_t)HWLOC_MEMORY_TIER_HBM == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_HBM);
-  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_DRAM == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_DRAM);
-  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_GPU == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_GPU);
-  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_SPM == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_SPM);
-  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_NVM == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_NVM);
-  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_CXL == (hwloc_obj_subtype_t)HWLOC_NUMANODE_SUBTYPE_CXL);
-
-  /* compare_tiers_by_bw_and_kinds() needs higher-bandwidth kinds first */
-  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_HBM < (hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_DRAM);
-  HWLOC_BUILD_ASSERT((hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_DRAM < (hwloc_obj_subtype_t)HWLOC_MEMORY_TIER_NVM);
 }
 
 /* nodeset is either used or freed by the callee */
 int
 hwloc_internal_memtier_import(struct hwloc_topology *topology,
-                              unsigned long kinds,
+                              hwloc_obj_subtype_t subtype,
                               hwloc_bitmap_t nodeset,
                               struct hwloc_infos_s *infosp /* given by the caller */)
 {
@@ -2062,7 +2046,7 @@ hwloc_internal_memtier_import(struct hwloc_topology *topology,
   }
 
   memset(&tmp[nr], 0, sizeof(*tmp)); /* initialize attributes even if they won't be used */
-  tmp[nr].kinds = kinds;
+  tmp[nr].subtype = subtype;
   tmp[nr].nodeset = nodeset;
   memcpy(&tmp[nr].infos, infosp, sizeof(*infosp));
 
@@ -2087,7 +2071,7 @@ hwloc_internal_memtier_v2xml_import(struct hwloc_topology *topology,
   }
 
   memset(&tmp[nr], 0, sizeof(*tmp)); /* initialize attributes even if they won't be used */
-  tmp[nr].kinds = subtype ? hwloc_memory_tier_kinds_sscanf(subtype) : 0;
+  tmp[nr].subtype = subtype ? hwloc_numanode_subtype_sscanf(subtype) : 0;
   tmp[nr].nodeset = nodeset;
   hwloc__init_infos(&tmp[nr].infos);
 
@@ -2185,7 +2169,7 @@ int hwloc_memtiers_get_nr(struct hwloc_topology *topology,
 int hwloc_memtiers_get_info(hwloc_topology_t topology,
                             unsigned tier_index,
                             hwloc_bitmap_t nodeset,
-                            unsigned long *kinds,
+                            hwloc_obj_subtype_t *subtype,
                             struct hwloc_infos_s **infosp,
                             unsigned long flags)
 {
@@ -2205,8 +2189,8 @@ int hwloc_memtiers_get_info(hwloc_topology_t topology,
   if (nodeset) {
     hwloc_bitmap_copy(nodeset, tier->nodeset);
   }
-  if (kinds) {
-    *kinds = tier->kinds;
+  if (subtype) {
+    *subtype = tier->subtype;
   }
   if (infosp) {
     *infosp = &tier->infos;

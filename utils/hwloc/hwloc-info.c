@@ -360,7 +360,7 @@ hwloc_info_show_obj(hwloc_topology_t topology, hwloc_obj_t obj, const char *type
      * but that's rare so maybe detect in advance whether it's needed?
      */
     struct hwloc_infos_s *infosp;
-    unsigned long kinds;
+    hwloc_obj_subtype_t subtype;
     unsigned id;
     for(id=0; ; id++) {
       const char *mname;
@@ -421,10 +421,10 @@ hwloc_info_show_obj(hwloc_topology_t topology, hwloc_obj_t obj, const char *type
     }
     snprintf(value, sizeof(value), "%d", obj->attr->numanode.memory_tier);
     hwloc_info_show_attr(prefix, "memory tier", value);
-    if (!hwloc_memtiers_get_info(topology, obj->attr->numanode.memory_tier, NULL, &kinds, &infosp, 0)) {
+    if (!hwloc_memtiers_get_info(topology, obj->attr->numanode.memory_tier, NULL, &subtype, &infosp, 0)) {
       unsigned j;
-      snprintf(value, sizeof(value), "%lu", kinds);
-      hwloc_info_show_attr(prefix, "memory tier kinds", value);
+      snprintf(value, sizeof(value), "0x%llx", (unsigned long long) subtype);
+      hwloc_info_show_attr(prefix, "memory tier subtype", value);
       for(j=0; j<infosp->count; j++) {
         snprintf(name, sizeof(name), "memory tier info %s", infosp->array[j].name);
         hwloc_info_show_attr(prefix, name, infosp->array[j].value);

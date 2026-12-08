@@ -50,6 +50,6 @@
   <memattr name="coincoin" flags="5"/>
   <info name="Backend" value="Synthetic"/>
   <info name="SyntheticDescription" value="node:4 pu:2"/>
-  <memtier kinds="0" nodeset="0x00000002"/>
-  <memtier kinds="0" nodeset="0x0000000d"/>
+  <memtier subtype_value="0x0" nodeset="0x00000002"/>
+  <memtier subtype_value="0x0" nodeset="0x0000000d"/>
 </topology>

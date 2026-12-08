@@ -91,7 +91,7 @@
 <!ATTLIST cpukind forced_efficiency CDATA "-1">
 
 <!ELEMENT memtier (info*)>
-<!ATTLIST memtier kinds CDATA "0">
+<!ATTLIST memtier subtype_value CDATA "0">
 <!ATTLIST memtier nodeset CDATA "0">
 
 <!ELEMENT pci_locality EMPTY>

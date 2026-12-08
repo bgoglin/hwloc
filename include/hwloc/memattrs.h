@@ -692,8 +692,8 @@ hwloc_memtiers_get_nr(hwloc_topology_t topology,
  * If no bandwidth information is available, hwloc assumes HBM has higher
  * bandwidth than DRAM, etc.
  *
- * If \p kinds is not \c NULL, it will receive a value describing
- * the kinds of tier. These values are currently undocumented.
+ * If \p subtype is not \c NULL, it will receive the subtype bitmask of the NUMA nodes
+ * in the tier, a union of hwloc_obj_subtype_e.
  *
  * If \p infosp is not \c NULL, it will receive a pointer to a structure
  * containing the array of info attributes.
@@ -708,7 +708,7 @@ HWLOC_DECLSPEC int
 hwloc_memtiers_get_info(hwloc_topology_t topology,
                         unsigned tier_index,
                         hwloc_bitmap_t nodeset,
-                        unsigned long *kinds,
+                        hwloc_obj_subtype_t *subtype,
                         struct hwloc_infos_s **infosp,
                         unsigned long flags);
 

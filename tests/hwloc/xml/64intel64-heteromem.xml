@@ -219,6 +219,6 @@
   <info name="OSVersion" value="#1 SMP Thu Oct 29 17:29:29 EDT 2015"/>
   <info name="HostName" value="localhost.localdomain"/>
   <info name="Architecture" value="x86_64"/>
-  <memtier kinds="1" nodeset="0x000000f0"/>
-  <memtier kinds="2" nodeset="0x0000000f"/>
+  <memtier subtype_value="0x1" nodeset="0x000000f0"/>
+  <memtier subtype_value="0x2" nodeset="0x0000000f"/>
 </topology>

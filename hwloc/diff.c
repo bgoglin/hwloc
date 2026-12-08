@@ -445,7 +445,7 @@ int hwloc_topology_diff_build(hwloc_topology_t topo1,
             struct hwloc_internal_memtier_s *im2 = &topo2->memtiers[i];
             unsigned j;
             if (!hwloc_bitmap_isequal(im1->nodeset, im2->nodeset)
-                || im1->kinds != im2->kinds
+                || im1->subtype != im2->subtype
                 || im1->infos.count != im2->infos.count)
               goto roottoocomplex;
             for(j=0; j<im1->infos.count; j++) {
