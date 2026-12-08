@@ -1254,7 +1254,7 @@ hwloc_topology_get_default_nodeset(hwloc_topology_t topology,
   hwloc_obj_t *nodes;
   hwloc_bitmap_t remainingcpuset;
   unsigned nrnodes, i;
-  const char *first_subtype;
+  hwloc_obj_subtype_t first_subtype;
 
   if (flags) {
     errno = EINVAL;
@@ -1276,19 +1276,15 @@ hwloc_topology_get_default_nodeset(hwloc_topology_t topology,
   hwloc_bitmap_zero(nodeset);
 
   /* always take the first node (FIXME: except if unexpected subtype?) */
-  first_subtype = nodes[0]->subtype_string;
+  first_subtype = nodes[0]->subtype;
   hwloc_bitmap_set(nodeset, nodes[0]->os_index);
   hwloc_bitmap_andnot(remainingcpuset, remainingcpuset, nodes[0]->cpuset);
 
   /* use all non-intersecting nodes with same subtype */
   for(i=1; i<nrnodes; i++) {
-    /* check same or no subtype */
-    if (first_subtype) {
-      if (!nodes[i]->subtype_string || strcmp(first_subtype, nodes[i]->subtype_string))
-        continue;
-    } else if (nodes[i]->subtype_string) {
+    /* check same subtype */
+    if (nodes[i]->subtype != first_subtype)
       continue;
-    }
     /* take non-overlapping nodes */
     if (hwloc_bitmap_isincluded(nodes[i]->cpuset, remainingcpuset) /* can be empty */) {
       hwloc_bitmap_set(nodeset, nodes[i]->os_index);
@@ -1471,9 +1467,8 @@ hwloc__group_memory_tiers(hwloc_topology_t topology,
     nodeinfos[i].local_bw = 0;
     nodeinfos[i].local_lat = 0;
 
-    /* try to get the subtype from the subtype string (at least GPUMemory) */
-    if (node->subtype_string)
-      nodeinfos[i].subtype = hwloc_numanode_subtype_sscanf(node->subtype_string);
+    /* use the node subtype (at least GPUMemory) */
+    nodeinfos[i].subtype = node->subtype;
     if (!nodeinfos[i].subtype) {
       /* otherwise use DAX info */
       const char *daxtype = hwloc_obj_get_info_by_name(node, "DAXType");
@@ -1521,15 +1516,7 @@ hwloc__group_memory_tiers(hwloc_topology_t topology,
     }
   }
 
-  /* Sort nodes by subtype and bandwidth.
-   *
-   * We could also use the existing subtype but it's not clear it'd be better.
-   * For NVIDIA GPU, "GPUMemory" is set in the Linux backend, and used above to set subtype anyway.
-   * Existing subtypes could have been imported from XML, usually mostly OK except maybe SPM (fallback for I don't know)?
-   * An envvar (or HWLOC_MEMTIERS_REFRESH special value?) could be passed to ignore existing subtypes,
-   * but "GPUMemory" wouldn't be available anymore, we'd have to use something else like "PCIBusId",
-   * but that one might not always be specific to GPU-backed NUMA nodes?
-   */
+  /* Sort nodes by subtype and bandwidth. */
   hwloc_debug("Sorting memory node infos...\n");
   qsort(nodeinfos, n, sizeof(*nodeinfos), compare_node_infos_by_subtype_and_bw);
 #ifdef HWLOC_DEBUG
