@@ -434,10 +434,13 @@ enum hwloc_obj_subtype_e {
                                                 * (usually combined with ::HWLOC_OSDEV_SUBTYPE_NETWORK).
                                                 * \hideinitializer
                                                 */
-  HWLOC_OSDEV_SUBTYPE_DMA = (1ULL<<6)	       /**< \brief Operating system dma engine device.
+  HWLOC_OSDEV_SUBTYPE_DMA = (1ULL<<6),	       /**< \brief Operating system dma engine device.
                                                 * For instance the "dma0chan0" DMA channel on Linux.
                                                 * \hideinitializer
                                                 */
+
+  /* TODO */
+  HWLOC_SUBTYPE_GROUP_TODO = (0xffffffffffffffffULL) /* does it work? */
 };
 
 /** \brief Compare the depth of two object types
