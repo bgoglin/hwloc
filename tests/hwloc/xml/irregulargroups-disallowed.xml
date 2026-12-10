@@ -16,7 +16,7 @@
     <info name="DMIBIOSVersion" value="SGI UV 2000/3000 series BIOS"/>
     <info name="DMIBIOSDate" value="01/15/2013"/>
     <info name="DMISysVendor" value="SGI"/>
-    <object type="Group" cpuset="0x0000ffff" complete_cpuset="0x0000ffff" nodeset="0x00000003" complete_nodeset="0x00000003" gp_index="2" id="obj2" kind="1" subkind="0">
+    <object type="Group" cpuset="0x0000ffff" complete_cpuset="0x0000ffff" nodeset="0x00000003" complete_nodeset="0x00000003" gp_index="2" id="obj2" subtype_value="0x100000000">
       <object type="Package" os_index="0" cpuset="0x000000ff" complete_cpuset="0x000000ff" nodeset="0x00000001" complete_nodeset="0x00000001" gp_index="4" id="obj4">
         <info name="CPUVendor" value="GenuineIntel"/>
         <info name="CPUFamilyNumber" value="6"/>
@@ -239,7 +239,7 @@
         </object>
       </object>
     </object>
-    <object type="Group" cpuset="0xffff0000" complete_cpuset="0xffff0000" nodeset="0x0000000c" complete_nodeset="0x0000000c" gp_index="105" id="obj105" kind="1" subkind="0">
+    <object type="Group" cpuset="0xffff0000" complete_cpuset="0xffff0000" nodeset="0x0000000c" complete_nodeset="0x0000000c" gp_index="105" id="obj105" subtype_value="0x100000000">
       <object type="Package" os_index="2" cpuset="0x00ff0000" complete_cpuset="0x00ff0000" nodeset="0x00000004" complete_nodeset="0x00000004" gp_index="107" id="obj107">
         <info name="CPUVendor" value="GenuineIntel"/>
         <info name="CPUFamilyNumber" value="6"/>
@@ -496,7 +496,7 @@
         </object>
       </object>
     </object>
-    <object type="Group" cpuset="0x00ffff00,0x0" complete_cpuset="0x00ffff00,0x0" nodeset="0x00000060" complete_nodeset="0x00000060" gp_index="238" id="obj238" kind="1" subkind="0">
+    <object type="Group" cpuset="0x00ffff00,0x0" complete_cpuset="0x00ffff00,0x0" nodeset="0x00000060" complete_nodeset="0x00000060" gp_index="238" id="obj238" subtype_value="0x100000000">
       <object type="Package" os_index="6" cpuset="0x0000ff00,0x0" complete_cpuset="0x0000ff00,0x0" nodeset="0x00000020" complete_nodeset="0x00000020" gp_index="240" id="obj240">
         <info name="CPUVendor" value="GenuineIntel"/>
         <info name="CPUFamilyNumber" value="6"/>

@@ -883,8 +883,7 @@ hwloc_look_kstat(struct hwloc_topology *topology)
 	  else if (hwloc_filter_check_keep_object_type(topology, HWLOC_OBJ_GROUP)) {
 	    hwloc_obj_t group = hwloc_alloc_setup_object(topology, HWLOC_OBJ_GROUP, HWLOC_UNKNOWN_INDEX);
 	    group->cpuset = cpuset;
-	    group->attr->group.kind = HWLOC_GROUP_KIND_SOLARIS_PG_HW_PERF;
-	    group->attr->group.subkind = hwloc_bitmap_weight(cpuset);
+	    group->subtype = HWLOC_GROUP_SUBTYPE(SOLARIS_PG_HW_PERF, hwloc_bitmap_weight(cpuset));
 	    if (ksp->ks_name[0])
 	      hwloc_obj_add_info(group, "SolarisProcessorGroup", ksp->ks_name);
 	    hwloc__insert_object_by_cpuset(topology, NULL, group, "solaris:kstat:group");

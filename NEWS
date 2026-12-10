@@ -45,6 +45,7 @@ for more details.
       . "OpenFabrics" devices are now also "Network".
       . BXI interfaces are now "Network" instead of "OpenFabrics".
       . See "OS devices" in the documentation for details.
+    - It replaces Group kind and subkind attributes.
   + PCI domains are now always 32bits.
   + The "programming interface" of PCI devices is now exposed
     in PCI object attributes.

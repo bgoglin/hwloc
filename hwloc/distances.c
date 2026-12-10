@@ -74,7 +74,7 @@ void hwloc_internal_distances_prepare(struct hwloc_topology *topology)
     topology->grouping = 0;
 
   if (topology->grouping) {
-    topology->grouping_next_subkind = 0;
+    topology->grouping_next_subkind = 0; /* rename */
 
     HWLOC_BUILD_ASSERT(sizeof(topology->grouping_accuracies)/sizeof(*topology->grouping_accuracies) == 5);
     topology->grouping_accuracies[0] = 0.0f;
@@ -1247,8 +1247,7 @@ hwloc__groups_by_distances(struct hwloc_topology *topology,
           hwloc_obj_t group_obj, res_obj;
           group_obj = hwloc_alloc_setup_object(topology, HWLOC_OBJ_GROUP, HWLOC_UNKNOWN_INDEX);
           group_obj->cpuset = hwloc_bitmap_alloc();
-          group_obj->attr->group.kind = HWLOC_GROUP_KIND_DISTANCE;
-          group_obj->attr->group.subkind = topology->grouping_next_subkind;
+          group_obj->subtype = HWLOC_GROUP_SUBTYPE(DISTANCE, topology->grouping_next_subkind);
           for (j=0; j<nbobjs; j++)
 	    if (groupids[j] == i+1) {
 	      /* assemble the group sets */

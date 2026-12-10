@@ -92,7 +92,7 @@ static hwloc_obj_t insert_misc(hwloc_topology_t topology, hwloc_cpuset_t cpuset,
   if (!group)
     return NULL;
   group->cpuset = hwloc_bitmap_dup(cpuset);
-  group->attr->group.kind = (unsigned) -1;
+  group->subtype = (hwloc_obj_subtype_t) -1; // macro
   group = hwloc_topology_insert_group_object(topology, group);
   if (!group) {
     /* try to insert in a larger parent */

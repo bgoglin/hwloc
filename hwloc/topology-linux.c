@@ -4573,7 +4573,7 @@ look_sysfscpu(struct hwloc_topology *topology,
       cluster = hwloc_alloc_setup_object(topology, HWLOC_OBJ_GROUP, myclusterid);
       cluster->cpuset = clusterset;
       cluster->subtype_string = strdup("Cluster");
-      cluster->attr->group.kind = HWLOC_GROUP_KIND_LINUX_CLUSTER;
+      cluster->subtype = HWLOC_GROUP_SUBTYPE(LINUX_CLUSTER, 0);
       cluster->attr->group.dont_merge = dont_merge_cluster_groups;
       hwloc_debug_1arg_bitmap("os cluster %u has cpuset %s\n",
 			      myclusterid, clusterset);
@@ -4616,8 +4616,7 @@ look_sysfscpu(struct hwloc_topology *topology,
 	    hwloc_debug_1arg_bitmap("os book %u has cpuset %s\n",
 				    mybookid, bookset);
 	    book->subtype_string = strdup("Book");
-	    book->attr->group.kind = HWLOC_GROUP_KIND_S390_BOOK;
-	    book->attr->group.subkind = 0;
+	    book->subtype = HWLOC_GROUP_SUBTYPE(S390_BOOK, 0);
 	    hwloc__insert_object_by_cpuset(topology, NULL, book, "linux:sysfs:group:book");
 	    bookset = NULL; /* don't free it */
 	  }
@@ -4641,8 +4640,7 @@ look_sysfscpu(struct hwloc_topology *topology,
 	      hwloc_debug_1arg_bitmap("os drawer %u has cpuset %s\n",
 				      mydrawerid, drawerset);
 	      drawer->subtype_string = strdup("Drawer");
-	      drawer->attr->group.kind = HWLOC_GROUP_KIND_S390_BOOK;
-	      drawer->attr->group.subkind = 1;
+              drawer->subtype = HWLOC_GROUP_SUBTYPE(S390_BOOK, 1);
 	      hwloc__insert_object_by_cpuset(topology, NULL, drawer, "linux:sysfs:group:drawer");
 	      drawerset = NULL; /* don't free it */
 	    }

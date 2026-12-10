@@ -6,7 +6,7 @@
     <info name="DMIBoardName" value="S4881 "/>
     <info name="DMIBoardVersion" value="S4881"/>
     <info name="DMIBoardAssetTag" value=""/>
-    <object type="Group" cpuset="0x000000ff" complete_cpuset="0x000000ff" nodeset="0x00000027" complete_nodeset="0x00000027" gp_index="2" id="obj2" kind="1" subkind="0">
+    <object type="Group" cpuset="0x000000ff" complete_cpuset="0x000000ff" nodeset="0x00000027" complete_nodeset="0x00000027" gp_index="2" id="obj2" subtype_value="0x100000000">
       <object type="Package" os_index="0" cpuset="0x00000003" complete_cpuset="0x00000003" nodeset="0x00000002" complete_nodeset="0x00000002" gp_index="4" id="obj4">
         <info name="CPUVendor" value="AuthenticAMD"/>
         <info name="CPUFamilyNumber" value="15"/>
@@ -112,7 +112,7 @@
         </object>
       </object>
     </object>
-    <object type="Group" cpuset="0x0000ff00" complete_cpuset="0x0000ff00" nodeset="0x000000d8" complete_nodeset="0x000000d8" gp_index="51" id="obj51" kind="1" subkind="0">
+    <object type="Group" cpuset="0x0000ff00" complete_cpuset="0x0000ff00" nodeset="0x000000d8" complete_nodeset="0x000000d8" gp_index="51" id="obj51" subtype_value="0x100000000">
       <object type="Package" os_index="4" cpuset="0x00000300" complete_cpuset="0x00000300" nodeset="0x00000010" complete_nodeset="0x00000010" gp_index="53" id="obj53">
         <info name="CPUVendor" value="AuthenticAMD"/>
         <info name="CPUFamilyNumber" value="15"/>

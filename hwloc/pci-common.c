@@ -65,7 +65,7 @@ hwloc__pci_find_insert_io_parent_by_cpuset(struct hwloc_topology *topology, hwlo
   group_obj->cpuset = hwloc_bitmap_dup(cpuset);
   hwloc_bitmap_and(cpuset, cpuset, hwloc_topology_get_topology_cpuset(topology));
   group_obj->cpuset = hwloc_bitmap_dup(cpuset);
-  group_obj->attr->group.kind = HWLOC_GROUP_KIND_IO;
+  group_obj->subtype = HWLOC_GROUP_SUBTYPE(IO, 0);
   parent = hwloc__insert_object_by_cpuset(topology, largeparent, group_obj, "topology:io_parent");
   if (!parent)
     /* Failed to insert the Group, maybe a conflicting cpuset */

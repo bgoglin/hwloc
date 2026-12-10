@@ -4947,6 +4947,7 @@ Die and MemCache object types are now near their neighbors in the type enum
 One should use helpers such hwloc_obj_type_is_normal() instead of assumptions
 about type ordering in the enum.
 
+
 \section upgrade_to_api_3x_subtype_string Object subtype field renamed into subtype_string
 
 Codes using the subtype string may be updated as follows:
@@ -4960,6 +4961,13 @@ Codes using the subtype string may be updated as follows:
 ...
 /* use HWLOC_OBJ_SUBTYPE_STRING(obj) instead of obj->subtype */
 \endverbatim
+
+
+\section upgrade_to_api_3x_subtype The object subtype is now a bitmask
+
+TODO
+
+TODO groups
 
 
 \section upgrade_to_api_3x_osdev OS device type is now a bitmask subtype

@@ -383,6 +383,7 @@ typedef hwloc_uint64_t hwloc_obj_subtype_t;
  * to better describe the type of an object.
  *
  * Only used for NUMA nodes and OS devices for now.
+ * Also used for groups but hwloc-given values are not documented.
  */
 enum hwloc_obj_subtype_e {
   /* NUMA node subtypes */
@@ -762,8 +763,6 @@ union hwloc_obj_attr_u {
   struct hwloc_group_attr_s {
     unsigned depth;			  /**< \brief Depth of group object.
 					   *   It may change if intermediate Group objects are added. */
-    unsigned kind;			  /**< \brief Internally-used kind of group. */
-    unsigned subkind;			  /**< \brief Internally-used subkind to distinguish different levels of groups with same kind */
     unsigned char dont_merge;		  /**< \brief Flag preventing groups from being automatically merged with identical parent or children. */
   } group;
 
@@ -2998,6 +2997,7 @@ HWLOC_DECLSPEC int hwloc_topology_free_group_object(hwloc_topology_t topology, h
  * This is useful when the Group itself describes an important feature
  * that cannot be exposed anywhere else in the hierarchy.
  *
+ * TODO subtype
  * The group \p kind attribute may be set to a high value such
  * as \c 0xffffffff to tell hwloc that this new Group should always
  * be discarded in favor of any existing Group with the same locality.

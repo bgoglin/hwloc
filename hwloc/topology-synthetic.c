@@ -883,8 +883,7 @@ hwloc_synthetic_set_attr(struct hwloc_synthetic_attr_s *sattr,
 {
   switch (obj->type) {
   case HWLOC_OBJ_GROUP:
-    obj->attr->group.kind = HWLOC_GROUP_KIND_SYNTHETIC;
-    obj->attr->group.subkind = sattr->depth-1;
+    obj->subtype = HWLOC_GROUP_SUBTYPE(SYNTHETIC, sattr->depth-1);
     break;
   case HWLOC_OBJ_MACHINE:
     break;

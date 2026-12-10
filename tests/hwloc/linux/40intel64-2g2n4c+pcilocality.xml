@@ -16,7 +16,7 @@
     <info name="DMIBIOSVersion" value="2.5.0"/>
     <info name="DMIBIOSDate" value="10/26/2011"/>
     <info name="DMISysVendor" value="Dell Inc."/>
-    <object type="Group" cpuset="0x00000055,0x55555555" complete_cpuset="0x00000055,0x55555555" nodeset="0x00000005" complete_nodeset="0x00000005" kind="1000" subkind="0">
+    <object type="Group" cpuset="0x00000055,0x55555555" complete_cpuset="0x00000055,0x55555555" nodeset="0x00000005" complete_nodeset="0x00000005" subtype_value="0x3e800000000">
       <object type="Package" os_index="0" cpuset="0x00000011,0x11111111" complete_cpuset="0x00000011,0x11111111" nodeset="0x00000001" complete_nodeset="0x00000001">
         <info name="CPUModel" value="Intel(R) Xeon(R) CPU E7- 4870  @ 2.40GHz"/>
         <object type="NUMANode" os_index="0" cpuset="0x00000011,0x11111111" complete_cpuset="0x00000011,0x11111111" nodeset="0x00000001" complete_nodeset="0x00000001" local_memory="137425154048"/>
@@ -272,7 +272,7 @@
         </object>
       </object>
     </object>
-    <object type="Group" cpuset="0x000000aa,0xaaaaaaaa" complete_cpuset="0x000000aa,0xaaaaaaaa" nodeset="0x0000000a" complete_nodeset="0x0000000a" kind="1000" subkind="0">
+    <object type="Group" cpuset="0x000000aa,0xaaaaaaaa" complete_cpuset="0x000000aa,0xaaaaaaaa" nodeset="0x0000000a" complete_nodeset="0x0000000a" subtype_value="0x3e800000000">
       <object type="Package" os_index="1" cpuset="0x00000022,0x22222222" complete_cpuset="0x00000022,0x22222222" nodeset="0x00000002" complete_nodeset="0x00000002">
         <info name="CPUModel" value="Intel(R) Xeon(R) CPU E7- 4870  @ 2.40GHz"/>
         <object type="NUMANode" os_index="1" cpuset="0x00000022,0x22222222" complete_cpuset="0x00000022,0x22222222" nodeset="0x00000002" complete_nodeset="0x00000002" local_memory="137438953472"/>

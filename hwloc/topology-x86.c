@@ -985,8 +985,8 @@ hwloc_x86_add_groups(hwloc_topology_t topology,
 		     unsigned nbprocs,
 		     hwloc_bitmap_t remaining_cpuset,
 		     unsigned type,
-		     const char *subtype,
-		     unsigned kind,
+		     const char *subtype_string,
+		     hwloc_obj_subtype_t subtype,
 		     int dont_merge)
 {
   hwloc_bitmap_t obj_cpuset;
@@ -1017,8 +1017,8 @@ hwloc_x86_add_groups(hwloc_topology_t topology,
 
     obj = hwloc_alloc_setup_object(topology, HWLOC_OBJ_GROUP, id);
     obj->cpuset = obj_cpuset;
-    obj->subtype_string = strdup(subtype);
-    obj->attr->group.kind = kind;
+    obj->subtype_string = strdup(subtype_string);
+    obj->subtype = subtype;
     obj->attr->group.dont_merge = dont_merge;
     hwloc_debug_2args_bitmap("os %s %u has cpuset %s\n",
 			     subtype, id, obj_cpuset);
@@ -1116,28 +1116,28 @@ static void summarize(struct hwloc_topology *topology, struct hwloc_x86_backend_
         hwloc_bitmap_copy(remaining_cpuset, complete_cpuset);
         hwloc_x86_add_groups(topology, infos, nbprocs, remaining_cpuset,
                              COMPLEX, "Complex",
-                             HWLOC_GROUP_KIND_AMD_COMPLEX, 0);
+                             HWLOC_GROUP_SUBTYPE(AMD_COMPLEX, 0), 0);
       }
       if (data->found_unit_ids) {
         /* Look for AMD Compute units inside packages */
         hwloc_bitmap_copy(remaining_cpuset, complete_cpuset);
         hwloc_x86_add_groups(topology, infos, nbprocs, remaining_cpuset,
                              UNIT, "Compute Unit",
-                             HWLOC_GROUP_KIND_AMD_COMPUTE_UNIT, 0);
+                             HWLOC_GROUP_SUBTYPE(AMD_COMPUTE_UNIT, 0), 0);
       }
       if (data->found_module_ids) {
         /* Look for Intel Modules inside packages */
         hwloc_bitmap_copy(remaining_cpuset, complete_cpuset);
         hwloc_x86_add_groups(topology, infos, nbprocs, remaining_cpuset,
                              MODULE, "Module",
-                             HWLOC_GROUP_KIND_INTEL_MODULE, 0);
+                             HWLOC_GROUP_SUBTYPE(INTEL_MODULE, 0), 0);
       }
       if (data->found_tile_ids) {
         /* Look for Intel Tiles inside packages */
         hwloc_bitmap_copy(remaining_cpuset, complete_cpuset);
         hwloc_x86_add_groups(topology, infos, nbprocs, remaining_cpuset,
                              TILE, "Tile",
-                             HWLOC_GROUP_KIND_INTEL_TILE, 0);
+                             HWLOC_GROUP_SUBTYPE(INTEL_TILE, 0), 0);
       }
 
       /* Look for unknown objects */
@@ -1170,8 +1170,7 @@ static void summarize(struct hwloc_topology *topology, struct hwloc_x86_backend_
 	      }
 	      unknown_obj = hwloc_alloc_setup_object(topology, HWLOC_OBJ_GROUP, unknownid);
 	      unknown_obj->cpuset = unknown_cpuset;
-	      unknown_obj->attr->group.kind = HWLOC_GROUP_KIND_INTEL_EXTTOPOENUM_UNKNOWN;
-	      unknown_obj->attr->group.subkind = level;
+	      unknown_obj->subtype = HWLOC_GROUP_SUBTYPE(INTEL_EXTTOPOENUM_UNKNOWN, level);
 	      hwloc_debug_2args_bitmap("os unknown%u %u has cpuset %s\n",
 				       level, unknownid, unknown_cpuset);
 	      hwloc__insert_object_by_cpuset(topology, NULL, unknown_obj, "x86:group:unknown");

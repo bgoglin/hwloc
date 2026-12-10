@@ -186,7 +186,7 @@ report_insert_error_format_obj(char *buf, size_t buflen, hwloc_obj_t obj)
   if (obj->os_index != HWLOC_UNKNOWN_INDEX)
     snprintf(indexstr, sizeof(indexstr), "P#%u ", obj->os_index);
   if (obj->type == HWLOC_OBJ_GROUP)
-    snprintf(groupstr, sizeof(groupstr), "groupkind %u-%u ", obj->attr->group.kind, obj->attr->group.subkind);
+    snprintf(groupstr, sizeof(groupstr), "subtype %llu ", (unsigned long long) obj->subtype);
   if (obj->nodeset) /* may be missing during insert */
     hwloc_bitmap_asprintf(&nodesetstr, obj->nodeset);
   snprintf(buf, buflen, "%s (%s%s%s%s%scpuset %s%s%s)",
@@ -1472,8 +1472,7 @@ hwloc_type_cmp(hwloc_obj_t obj1, hwloc_obj_t obj2)
     return HWLOC_OBJ_CONTAINS;
 
   if (obj1->type == HWLOC_OBJ_GROUP
-      && (obj1->attr->group.kind != obj2->attr->group.kind
-	  || obj1->attr->group.subkind != obj2->attr->group.subkind))
+      && obj1->subtype != obj2->subtype)
     return HWLOC_OBJ_DIFFERENT; /* we cannot do better */
 
   return HWLOC_OBJ_EQUAL;
@@ -1604,9 +1603,9 @@ hwloc__insert_try_merge_group(hwloc_topology_t topology, hwloc_obj_t old, hwloc_
 	/* keep the old one, it doesn't want to be merged */
 	return old;
 
-      /* compare subkinds to decide which group to keep */
-      if (new->attr->group.kind < old->attr->group.kind) {
-        /* keep smaller kind */
+      /* comparesubtype to decide which group to keep */
+      if (new->subtype < old->subtype) { // TODO only msb?
+        /* keep smaller subtype */
 	hwloc_replace_linked_object(old, new);
         topology->modified = 1;
       }
@@ -1616,7 +1615,7 @@ hwloc__insert_try_merge_group(hwloc_topology_t topology, hwloc_obj_t old, hwloc_
 
   if (new->type == HWLOC_OBJ_GROUP && !new->attr->group.dont_merge) {
 
-    if (old->type == HWLOC_OBJ_PU && new->attr->group.kind == HWLOC_GROUP_KIND_MEMORY)
+    if (old->type == HWLOC_OBJ_PU && HWLOC_GROUP_SUBTYPE_IS(new->subtype, MEMORY))
       /* Never merge Memory groups with PU, we don't want to attach Memory under PU */
       return NULL;
 
@@ -1627,7 +1626,7 @@ hwloc__insert_try_merge_group(hwloc_topology_t topology, hwloc_obj_t old, hwloc_
 
   } else if (old->type == HWLOC_OBJ_GROUP && !old->attr->group.dont_merge) {
 
-    if (new->type == HWLOC_OBJ_PU && old->attr->group.kind == HWLOC_GROUP_KIND_MEMORY)
+    if (new->type == HWLOC_OBJ_PU && HWLOC_GROUP_SUBTYPE_IS(old->subtype, MEMORY))
       /* Never merge Memory groups with PU, we don't want to attach Memory under PU */
       return NULL;
 
@@ -1820,7 +1819,7 @@ hwloc__find_insert_memory_parent(struct hwloc_topology *topology, hwloc_obj_t ob
     /* failed to create the group, fallback to larger parent */
     return parent;
 
-  group->attr->group.kind = HWLOC_GROUP_KIND_MEMORY;
+  group->subtype = HWLOC_GROUP_SUBTYPE(MEMORY, 0);
   group->cpuset = hwloc_bitmap_dup(obj->cpuset);
   group->complete_cpuset = hwloc_bitmap_dup(obj->complete_cpuset);
   /* we could duplicate nodesets too but hwloc__insert_object_by_cpuset()
@@ -2262,7 +2261,7 @@ hwloc_topology_insert_group_object(struct hwloc_topology *topology, hwloc_obj_t 
    *
    * res != obj usually means that our new group was merged into an
    * existing object, no need to recompute anything.
-   * However, if merging with an existing group, depending on their kinds,
+   * However, if merging with an existing group, depending on their subtypes,
    * the contents of obj may overwrite the contents of the old group.
    * This requires reconnecting levels, filling sets, recomputing total memory, etc.
    */

@@ -747,7 +747,7 @@ hwloc_obj_attr_snprintf(char * __hwloc_restrict string, size_t size,
   tmplen -= res;
 
   /* print subtype value if verbose */
-  if (verbose && obj->subtype) {
+  if (verbose && obj->subtype && obj->type != HWLOC_OBJ_GROUP) {
     res = hwloc_snprintf(tmp, tmplen, "%ssubtype=0x%llx",
                          prefix, (unsigned long long) obj->subtype);
     if (res < 0)

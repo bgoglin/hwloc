@@ -611,33 +611,36 @@ static __hwloc_inline int hwloc_memory_size_snprintf(char *buffer, size_t bufsiz
  */
 extern char * hwloc_progname(struct hwloc_topology *topology);
 
-/* obj->attr->group.kind internal values.
- * the core will keep the smallest ones when merging two groups,
+/* Group subtype (internal) values.
+ * The core will keep the smallest ones when merging two groups,
  * that's why user-given kinds are first.
  */
+#define HWLOC_GROUP_SUBTYPE(_class, _sub) ((((hwloc_obj_subtype_t)HWLOC_GROUP_SUBTYPE_##_class) << 32) + (unsigned)(_sub))
+#define HWLOC_GROUP_SUBTYPE_IS(_subtype, _class) (((_subtype) >> 32) == HWLOC_GROUP_SUBTYPE_##_class)
 /* first, user-given groups, should remain as long as possible */
-#define HWLOC_GROUP_KIND_USER				0	/* user-given, user may use subkind too */
-#define HWLOC_GROUP_KIND_SYNTHETIC			10	/* subkind is group depth within synthetic description */
+#define HWLOC_GROUP_SUBTYPE_DONTMERGE                    0 /* 0x0: never merge, likely given by the user */
+#define HWLOC_GROUP_SUBTYPE_SYNTHETIC                    10 /* 0xa: subkind is group depth within synthetic description */
 /* then, hardware-specific groups */
-#define HWLOC_GROUP_KIND_INTEL_KNL_SUBNUMA_CLUSTER	100	/* no subkind */
-#define HWLOC_GROUP_KIND_INTEL_EXTTOPOENUM_UNKNOWN	101	/* subkind is unknown level */
-#define HWLOC_GROUP_KIND_INTEL_MODULE			102	/* no subkind */
-#define HWLOC_GROUP_KIND_INTEL_TILE			103	/* no subkind */
-#define HWLOC_GROUP_KIND_INTEL_DIE			104	/* no subkind */
-#define HWLOC_GROUP_KIND_S390_BOOK			110	/* subkind 0 is book, subkind 1 is drawer (group of books) */
-#define HWLOC_GROUP_KIND_AMD_COMPUTE_UNIT		120	/* no subkind */
-#define HWLOC_GROUP_KIND_AMD_COMPLEX                    121     /* no subkind */
+#define HWLOC_GROUP_SUBTYPE_INTEL_KNL_SUBNUMA_CLUSTER    100 /* 0x64: no subkind */
+#define HWLOC_GROUP_SUBTYPE_INTEL_EXTTOPOENUM_UNKNOWN    101 /* 0x65: subkind is unknown level */
+#define HWLOC_GROUP_SUBTYPE_INTEL_MODULE                 102 /* 0x66: no subkind */
+#define HWLOC_GROUP_SUBTYPE_INTEL_TILE                   103 /* 0x67 no subkind */
+#define HWLOC_GROUP_SUBTYPE_INTEL_DIE                    104 /* 0x68: no subkind */
+#define HWLOC_GROUP_SUBTYPE_S390_BOOK                    110 /* 0x6e: subkind 0 is book, subkind 1 is drawer (group of books) */
+#define HWLOC_GROUP_SUBTYPE_AMD_COMPUTE_UNIT             120 /* 0x78: no subkind */
+#define HWLOC_GROUP_SUBTYPE_AMD_COMPLEX                  121 /* 0x79: no subkind */
 /* then, OS-specific groups */
-#define HWLOC_GROUP_KIND_SOLARIS_PG_HW_PERF		200	/* subkind is group width */
-#define HWLOC_GROUP_KIND_AIX_SDL_UNKNOWN		210	/* subkind is SDL level */
-#define HWLOC_GROUP_KIND_WINDOWS_PROCESSOR_GROUP	220	/* no subkind */
-#define HWLOC_GROUP_KIND_WINDOWS_RELATIONSHIP_UNKNOWN	221	/* no subkind */
-#define HWLOC_GROUP_KIND_LINUX_CLUSTER                  222     /* no subkind */
+#define HWLOC_GROUP_SUBTYPE_SOLARIS_PG_HW_PERF           200 /* 0xc8: subkind is group width */
+#define HWLOC_GROUP_SUBTYPE_AIX_SDL_UNKNOWN              210 /* 0xd2: subkind is SDL level */
+#define HWLOC_GROUP_SUBTYPE_WINDOWS_PROCESSOR_GROUP      220 /* 0xdc: no subkind */
+#define HWLOC_GROUP_SUBTYPE_WINDOWS_RELATIONSHIP_UNKNOWN 221 /* 0xdd: no subkind */
+#define HWLOC_GROUP_SUBTYPE_LINUX_CLUSTER                222 /* 0xde: no subkind */
 /* distance groups */
-#define HWLOC_GROUP_KIND_DISTANCE			900	/* subkind is round of adding these groups during distance based grouping */
+#define HWLOC_GROUP_SUBTYPE_DISTANCE			 900 /* 0x384: subkind is round of adding these groups during distance based grouping */
 /* finally, hwloc-specific groups required to insert something else, should disappear as soon as possible */
-#define HWLOC_GROUP_KIND_IO				1000	/* no subkind */
-#define HWLOC_GROUP_KIND_MEMORY				1001	/* no subkind */
+#define HWLOC_GROUP_SUBTYPE_IO				 1000 /* 0x3e8: no subkind */
+#define HWLOC_GROUP_SUBTYPE_MEMORY			 1001 /* 0x3e9: no subkind */
+#define HWLOC_GROUP_SUBTYPE_MERGE                        0xffffffff /* above everything else so that it gets merged as soon as possible */
 
 /* memory allocator for topology objects */
 struct hwloc_tma {

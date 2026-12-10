@@ -1207,7 +1207,7 @@ hwloc_look_windows(struct hwloc_backend *backend, struct hwloc_disc_status *dsta
               if (keep_pgroup_objs && hwloc_filter_check_keep_object_type(topology, HWLOC_OBJ_GROUP)) {
 		obj = hwloc_alloc_setup_object(topology, HWLOC_OBJ_GROUP, id);
 		obj->cpuset = set;
-		obj->attr->group.kind = HWLOC_GROUP_KIND_WINDOWS_PROCESSOR_GROUP;
+		obj->subtype = HWLOC_GROUP_SUBTYPE(WINDOWS_PROCESSOR_GROUP, 0);
 		hwloc__insert_object_by_cpuset(topology, NULL, obj, "windows:GetLogicalProcessorInformationEx:ProcessorGroup");
 	      } else
 		hwloc_bitmap_free(set);
@@ -1288,12 +1288,12 @@ hwloc_look_windows(struct hwloc_backend *backend, struct hwloc_disc_status *dsta
               assert(0); /* handled above */
               break;
             case RelationProcessorModule:
-              obj->attr->group.kind = HWLOC_GROUP_KIND_INTEL_MODULE;
+              obj->subtype = HWLOC_GROUP_SUBTYPE(INTEL_MODULE, 0);
               obj->subtype_string = strdup("Module");
               break;
             default:
               /* not supposed to occur right now */
-              obj->attr->group.kind = HWLOC_GROUP_KIND_WINDOWS_RELATIONSHIP_UNKNOWN;
+              obj->subtype = HWLOC_GROUP_SUBTYPE(WINDOWS_RELATIONSHIP_UNKNOWN, 0);
             }
             break;
 	  default:

@@ -84,7 +84,7 @@ int main(void)
   res = hwloc_topology_insert_group_object(topology, group);
   assert(!res);
   assert(hwloc_topology_get_depth(topology) == 3);
-  /* insert a group of two packages with high kind (so that it gets merged later) */
+  /* insert a group of two packages with high subtype (so that it gets merged later) */
   group = hwloc_topology_alloc_group_object(topology);
   assert(group);
   obj = hwloc_get_obj_by_type(topology, HWLOC_OBJ_PACKAGE, 1);
@@ -93,14 +93,14 @@ int main(void)
   obj = hwloc_get_obj_by_type(topology, HWLOC_OBJ_PACKAGE, 2);
   assert(obj);
   hwloc_bitmap_or(group->cpuset, group->cpuset, obj->cpuset);
-  group->attr->group.kind = (unsigned)-1;
+  group->subtype = (hwloc_obj_subtype_t)-1; // macro
   err = hwloc_obj_set_subtype_string(topology, group, "will be merged later");
   assert(!err);
   res = hwloc_topology_insert_group_object(topology, group);
   assert(res == group);
   saved = group;
   assert(hwloc_topology_get_depth(topology) == 4);
-  /* insert same group with lower kind to replace the previous one */
+  /* insert same group with lower subtype to replace the previous one */
   group = hwloc_topology_alloc_group_object(topology);
   assert(group);
   obj = hwloc_get_obj_by_type(topology, HWLOC_OBJ_PACKAGE, 1);
@@ -109,7 +109,7 @@ int main(void)
   obj = hwloc_get_obj_by_type(topology, HWLOC_OBJ_PACKAGE, 2);
   assert(obj);
   hwloc_bitmap_or(group->cpuset, group->cpuset, obj->cpuset);
-  group->attr->group.kind = 0;
+  group->subtype = 0; // macro
   err = hwloc_obj_set_subtype_string(topology, group, "will replace previous one");
   assert(!err);
   res = hwloc_topology_insert_group_object(topology, group);
@@ -118,7 +118,7 @@ int main(void)
   assert(res->subtype_string);
   assert(!strcmp(res->subtype_string, "will replace previous one"));
   assert(hwloc_topology_get_depth(topology) == 4);
-  /* insert yet another same group with higher kind, it will be dropped in favor of the previous-previous one */
+  /* insert yet another same group with higher subtype, it will be dropped in favor of the previous-previous one */
   group = hwloc_topology_alloc_group_object(topology);
   assert(group);
   obj = hwloc_get_obj_by_type(topology, HWLOC_OBJ_PACKAGE, 1);
@@ -127,7 +127,7 @@ int main(void)
   obj = hwloc_get_obj_by_type(topology, HWLOC_OBJ_PACKAGE, 2);
   assert(obj);
   hwloc_bitmap_or(group->cpuset, group->cpuset, obj->cpuset);
-  group->attr->group.kind = (unsigned)-1;
+  group->subtype = (hwloc_obj_subtype_t)-1; // macro
   err = hwloc_obj_set_subtype_string(topology, group, "will be merged in previous one");
   assert(!err);
   res = hwloc_topology_insert_group_object(topology, group);
@@ -163,7 +163,7 @@ int main(void)
   assert(res == group);
   assert(hwloc_topology_get_depth(topology) == 5);
   /* insert a group identical to the existing (mergeable) group of packages 1+2,
-   * with high kind so that it should get merged, but with dont_merge set.
+   * with high subtype so that it should get merged, but with dont_merge set.
    * the existing object must be kept in the tree while the new group contents
    * are moved into it, and the insert must return that
    * in-tree object, not the new (now emptied) group. */
@@ -176,7 +176,7 @@ int main(void)
   assert(obj);
   hwloc_bitmap_or(group->cpuset, group->cpuset, obj->cpuset);
   group->attr->group.dont_merge = 1;
-  group->attr->group.kind = (unsigned)-1;
+  group->subtype = (hwloc_obj_subtype_t)-1; // macro
   err = hwloc_obj_set_subtype_string(topology, group, "don't want to be merged");
   assert(!err);
   res = hwloc_topology_insert_group_object(topology, group);

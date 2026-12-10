@@ -160,6 +160,7 @@ Core L#4
 0.2: Group L#0 = parent #2 of PU L#10
 0.2:  type = Group
 0.2:  full type = Group
+0.2:  subtype = 0x3e900000000
 0.2:  logical index = 0
 0.2:  gp index = 18
 0.2:  depth = 1
@@ -238,6 +239,7 @@ Core L#4
 1.2: Group L#0 = parent #2 of PU L#11
 1.2:  type = Group
 1.2:  full type = Group
+1.2:  subtype = 0x3e900000000
 1.2:  logical index = 0
 1.2:  gp index = 18
 1.2:  depth = 1

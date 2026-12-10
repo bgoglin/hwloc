@@ -239,22 +239,22 @@ hwloc__xml_import_object_attr(struct hwloc_topology *topology,
   else if (!strcmp(name, "kind")) {
     unsigned long lvalue = strtoul(value, NULL, 10);
     if (obj->type == HWLOC_OBJ_GROUP)
-      obj->attr->group.kind = lvalue;
+      obj->subtype |= (((hwloc_obj_subtype_t)lvalue) << 32); // macro
     else if (state->global->show_errors)
       fprintf(stderr, "%s: ignoring kind attribute for non-group object type\n",
 	      state->global->msgprefix);
   }
 
-  else if (!strcmp(name, "subkind")) {
-    unsigned long lvalue = strtoul(value, NULL, 10);
+ else if (!strcmp(name, "subkind")) { // v2 only
+     unsigned long lvalue = strtoul(value, NULL, 10); // macro
     if (obj->type == HWLOC_OBJ_GROUP)
-      obj->attr->group.subkind = lvalue;
+      obj->subtype |= ((uint32_t)lvalue);
     else if (state->global->show_errors)
       fprintf(stderr, "%s: ignoring subkind attribute for non-group object type\n",
 	      state->global->msgprefix);
   }
 
-  else if (!strcmp(name, "dont_merge")) {
+ else if (!strcmp(name, "dont_merge")) { // v2 only
     unsigned long lvalue = strtoul(value, NULL, 10);
     if (obj->type == HWLOC_OBJ_GROUP)
       obj->attr->group.dont_merge = (unsigned char) lvalue;
@@ -741,15 +741,15 @@ hwloc__xml_import_object(hwloc_topology_t topology,
 	if (!strcasecmp(attrvalue, "Tile")) {
 	  /* deal with possible future type */
 	  obj->type = HWLOC_OBJ_GROUP;
-	  obj->attr->group.kind = HWLOC_GROUP_KIND_INTEL_TILE;
+	  obj->subtype = HWLOC_GROUP_SUBTYPE(INTEL_TILE, 0);
 	} else if (!strcasecmp(attrvalue, "Module")) {
 	  /* deal with possible future type */
 	  obj->type = HWLOC_OBJ_GROUP;
-	  obj->attr->group.kind = HWLOC_GROUP_KIND_INTEL_MODULE;
+	  obj->subtype = HWLOC_GROUP_SUBTYPE(INTEL_MODULE, 0);
 	} else if (!strcasecmp(attrvalue, "Cluster")) {
 	  /* deal with possible future type */
 	  obj->type = HWLOC_OBJ_GROUP;
-	  obj->attr->group.kind = HWLOC_GROUP_KIND_LINUX_CLUSTER;
+	  obj->subtype = HWLOC_GROUP_SUBTYPE(LINUX_CLUSTER, 0);
 	}
 #if 0
         /* reenable if there's ever a future type that should be ignored without being an error */
@@ -890,9 +890,11 @@ hwloc__xml_import_object(hwloc_topology_t topology,
 
   /* 2.0 backward compatibility */
   if (obj->type == HWLOC_OBJ_GROUP) {
-    if (obj->attr->group.kind == HWLOC_GROUP_KIND_INTEL_DIE
-	|| (obj->subtype_string && !strcmp(obj->subtype_string, "Die")))
+    if (HWLOC_GROUP_SUBTYPE_IS(obj->subtype, INTEL_DIE)
+        || (obj->subtype_string && !strcmp(obj->subtype_string, "Die"))) {
       obj->type = HWLOC_OBJ_DIE;
+      obj->subtype = 0;
+    }
   }
 
   /* 2.x backward compatibility */
@@ -2632,12 +2634,14 @@ hwloc__xml_export_object_contents (hwloc__xml_export_state_t state, hwloc_topolo
     }
     break;
   case HWLOC_OBJ_GROUP:
-      sprintf(tmp, "%u", obj->attr->group.kind);
+    if (v2export) {
+      sprintf(tmp, "%u", (unsigned)(obj->subtype >> 32)); // macro
       state->new_prop(state, "kind", tmp);
-      sprintf(tmp, "%u", obj->attr->group.subkind);
+      sprintf(tmp, "%u", (unsigned)(obj->subtype & 0xfffffff)); // macro
       state->new_prop(state, "subkind", tmp);
-      if (obj->attr->group.dont_merge)
-        state->new_prop(state, "dont_merge", "1");
+    }
+    if (obj->attr->group.dont_merge)
+      state->new_prop(state, "dont_merge", "1");
     break;
   case HWLOC_OBJ_BRIDGE:
     sprintf(tmp, "%d-%d", (int) obj->attr->bridge.upstream_type, (int) obj->attr->bridge.downstream_type);
